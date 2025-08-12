@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>JeepNi - Passenger Dashboard</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            rel="stylesheet"
+        />
+        <link href="css/styles.css" rel="stylesheet" />
+        <link href="css/simple-colors.css" rel="stylesheet" />
+        <link
+            rel="stylesheet"
+            href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        />
+        <style>
+            body {
+                background: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%);
+                font-family: "Nunito", Arial, sans-serif;
+                margin: 0;
+                padding: 20px;
+                min-height: 100vh;
+            }
+
+            .dashboard-container {
+                display: grid;
+                grid-template-columns: 120px 400px 1fr;
+                grid-template-rows: 300px 1fr;
+                gap: 20px;
+                height: calc(100vh - 40px);
+            }
+
+            .sidebar {
+                background: #00BCD4;
+                border-radius: 20px;
+                padding: 20px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+                grid-row: 1 / 3;
+            }
+
+            .logo-container {
+                background: #FFEB3B;
+                border-radius: 15px;
+                padding: 15px;
+                width: 70px;
+                height: 70px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .profile-container {
+                background: white;
+                border-radius: 50%;
+                padding: 15px;
+                width: 60px;
+                height: 60px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .nav-container {
+                background: white;
+                border-radius: 15px;
+                padding: 15px;
+                width: 60px;
+                height: 60px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .quick-actions {
+                background: #00BCD4;
+                border-radius: 20px;
+                padding: 20px;
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .quick-actions h2 {
+                color: white;
+                font-size: 24px;
+                font-weight: bold;
+                margin: 0 0 20px 0;
+                text-align: center;
+            }
+
+            .trip-btn {
+                border: none;
+                border-radius: 15px;
+                padding: 20px;
+                font-size: 20px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: transform 0.2s;
+            }
+
+            .trip-btn:hover {
+                transform: scale(1.05);
+            }
+
+            .start-trip {
+                background: #FFEB3B;
+                color: #00ACC1;
+            }
+
+            .end-trip {
+                background: #FFB6C1;
+                color: #00ACC1;
+            }
+
+            .today-trips {
+                background: #00BCD4;
+                border-radius: 20px;
+                padding: 20px;
+                color: white;
+            }
+
+            .today-trips h2 {
+                font-size: 24px;
+                font-weight: bold;
+                margin: 0 0 20px 0;
+                text-align: center;
+            }
+
+            .trip-info {
+                background: rgba(255, 255, 255, 0.9);
+                border-radius: 15px;
+                padding: 15px;
+                color: #00ACC1;
+                margin-bottom: 15px;
+            }
+
+            .trip-headers {
+                background: #FFEB3B;
+                border-radius: 10px;
+                padding: 10px;
+                display: flex;
+                justify-content: space-between;
+                font-weight: bold;
+                color: #00ACC1;
+                font-size: 12px;
+                margin-bottom: 10px;
+            }
+
+            .icon-legends {
+                background: #FFEB3B;
+                border-radius: 10px;
+                padding: 15px;
+                color: #00ACC1;
+            }
+
+            .icon-legends h3 {
+                margin: 0 0 10px 0;
+                font-size: 14px;
+                font-weight: bold;
+            }
+
+            .legend-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin: 5px 0;
+                font-size: 12px;
+            }
+
+            .route-icon {
+                width: 25px;
+                height: 20px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 10px;
+                color: white;
+            }
+
+            .map-container {
+                background: #00BCD4;
+                border-radius: 20px;
+                padding: 20px;
+                grid-row: 1 / 3;
+                position: relative;
+            }
+
+            .map-content {
+                background: white;
+                border-radius: 15px;
+                height: 100%;
+                min-height: 500px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            #passengerMap {
+                width: 100%;
+                height: 100%;
+                min-height: 500px;
+                border-radius: 15px;
+                position: absolute;
+                top: 0;
+                left: 0;
+            }
+
+            @media (max-width: 1200px) {
+                .dashboard-container {
+                    grid-template-columns: 1fr;
+                    grid-template-rows: auto auto auto;
+                }
+
+                .sidebar {
+                    grid-row: auto;
+                    flex-direction: row;
+                    justify-content: center;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="dashboard-container">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <div class="logo-container">
+                    <img
+                        src="attached_assets/Vibrant Jeepney Design with __JeepNi(1).png"
+                        alt="JeepNi Logo"
+                        style="width: 40px; height: 40px; border-radius: 8px"
+                    />
+                </div>
+
+                <div class="profile-container">
+                    <i
+                        class="fas fa-user"
+                        style="color: #20c997; font-size: 24px"
+                    ></i>
+                </div>
+
+                <div
+                    class="nav-container"
+                    onclick="JeepNi.logout()"
+                    style="cursor: pointer"
+                    title="Logout"
+                >
+                    <i
+                        class="fas fa-sign-out-alt"
+                        style="color: #20c997; font-size: 20px"
+                    ></i>
+                </div>
+            </div>
+
+            <!-- Quick Actions Panel -->
+            <div class="quick-actions">
+                <h2>QUICK ACTIONS</h2>
+
+                <button class="trip-btn start-trip" id="startTripBtn">
+                    START TRIP
+                </button>
+
+                <button class="trip-btn end-trip" id="endTripBtn">
+                    END TRIP
+                </button>
+            </div>
+
+            <!-- Today's Trips Panel -->
+            <div class="today-trips">
+                <h2>TODAY'S TRIPS</h2>
+
+                <div class="trip-info">
+                    <div
+                        style="
+                            display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 10px;
+                        "
+                    >
+                        <div>
+                            <div>
+                                <strong>Route:</strong>
+                                <span id="currentRoute">Tondaligan</span>
+                            </div>
+                            <div>
+                                <strong>Passenger User ID:</strong>
+                                <span id="passengerUserId">DR00112</span>
+                            </div>
+                            <div>
+                                <strong>No. of Trips:</strong>
+                                <span id="tripCount">3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-headers">
+                    <span>START TIME</span>
+                    <span>END TIME</span>
+                    <span>LOCATION COORDINATES</span>
+                </div>
+
+                <div id="tripsList" style="max-height: 200px; overflow-y: auto">
+                    <!-- Trip entries will be populated here -->
+                </div>
+
+                <div class="icon-legends">
+                    <h3>ICON LEGENDS</h3>
+                    <div class="legend-item">
+                        <div class="route-icon" style="background: #4169e1">
+                            <i class="fas fa-bus" style="font-size: 8px"></i>
+                        </div>
+                        <span>Gueset Route</span>
+                    </div>
+                    <div class="legend-item">
+                        <div
+                            class="route-icon"
+                            style="background: #ffd700; color: #333"
+                        >
+                            <i class="fas fa-bus" style="font-size: 8px"></i>
+                        </div>
+                        <span>Binloc Route</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="route-icon" style="background: #dda0dd">
+                            <i class="fas fa-bus" style="font-size: 8px"></i>
+                        </div>
+                        <span>Tondaligan Route</span>
+                    </div>
+                    <div class="legend-item">
+                        <div
+                            style="
+                                background: linear-gradient(
+                                    45deg,
+                                    #ffd700,
+                                    #ffa500
+                                );
+                                border: 2px solid white;
+                                border-radius: 8px;
+                                padding: 2px 6px;
+                                font-size: 10px;
+                                color: #20c997;
+                                font-weight: bold;
+                            "
+                        >
+                            ! FULL
+                        </div>
+                        <span>Full Jeepney</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Map Container -->
+            <div class="map-container">
+                <div class="map-content">
+                    <div id="passengerMap"></div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/passenger-dashboard.js"></script>
+    </body>
+</html>

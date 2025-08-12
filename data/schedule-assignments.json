@@ -1,0 +1,53 @@
+[
+    {
+        "id": "689a42eb4a8d1",
+        "driver_id": "DRIVER001",
+        "driver_name": "Juan Dela Cruz",
+        "driver_code": "DRIVER001",
+        "driver_phone": "09123456789",
+        "contact_details": "",
+        "jeepney_id": "JNI-001",
+        "jeepney_route": "Binloc",
+        "jeepney_capacity": "16",
+        "dispatch_date": "2025-08-11",
+        "dispatch_time": "06:00",
+        "return_time": "18:00",
+        "status": "scheduled",
+        "notes": "Regular morning shift",
+        "created_at": "2025-08-11 19:22:19"
+    },
+    {
+        "id": "689a42eb4a8d9",
+        "driver_id": "TON001",
+        "driver_name": "Jose Rivera",
+        "driver_code": "TON001",
+        "driver_phone": "09800000001",
+        "contact_details": "",
+        "jeepney_id": "JNI-005",
+        "jeepney_route": "Tondaligan",
+        "jeepney_capacity": "18",
+        "dispatch_date": "2025-08-11",
+        "dispatch_time": "07:00",
+        "return_time": "19:00",
+        "status": "scheduled",
+        "notes": "Beach route coverage",
+        "created_at": "2025-08-11 19:22:19"
+    },
+    {
+        "id": "689a42eb4a8da",
+        "driver_id": "BOQ001",
+        "driver_name": "Elena Cruz",
+        "driver_code": "BOQ001",
+        "driver_phone": "09200000002",
+        "contact_details": "",
+        "jeepney_id": "JNI-002",
+        "jeepney_route": "Boquig",
+        "jeepney_capacity": "16",
+        "dispatch_date": "2025-08-11",
+        "dispatch_time": "05:30",
+        "return_time": "17:30",
+        "status": "completed",
+        "notes": "Early shift completed",
+        "created_at": "2025-08-11 19:22:19"
+    }
+]

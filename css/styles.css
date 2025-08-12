@@ -1,0 +1,468 @@
+/* JeepNi Main Styles - Filipino Jeepney Theme */
+
+:root {
+    /* Vibrant Turquoise/Cyan Theme - Based on User's Design */
+    --jeepney-cyan: #00BCD4;
+    --jeepney-bright-cyan: #00E5FF;
+    --jeepney-dark-cyan: #00ACC1;
+    --jeepney-yellow: #FFEB3B;
+    --jeepney-bright-yellow: #FFF176;
+    --jeepney-light-pink: #FFB6C1;
+    --jeepney-white: #FFFFFF;
+    
+    /* Primary Colors from User's Mockup */
+    --primary-background: #00BCD4;  /* Main cyan background */
+    --primary-accent: #FFEB3B;      /* Bright yellow accent */
+    --secondary-background: #00E5FF; /* Lighter cyan */
+    --card-background: #FFFFFF;     /* White cards */
+    --text-primary: #00ACC1;        /* Cyan text */
+    --text-secondary: #37474F;      /* Dark gray text */
+    
+    /* Route Colors - Vibrant Theme */
+    --binloc-color: #FFEB3B;
+    --boquig-color: #00BCD4;
+    --gueset-color: #00E5FF;
+    --longos-color: #FFB6C1;
+    --tondaligan-color: #00ACC1;
+}
+
+/* Global Styles */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--jeepney-bright-cyan) 0%, var(--jeepney-cyan) 100%);
+    min-height: 100vh;
+    color: var(--text-secondary);
+}
+
+/* Map Container Fix - Prevent Map Disappearing on Resize */
+#passengerMap, #driverMap {
+    height: 100% !important;
+    width: 100% !important;
+    min-height: 500px !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    background: #f8f9fa;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: none !important;
+    z-index: 1;
+    display: block !important;
+}
+
+/* Leaflet Map Specific Fixes */
+.leaflet-container {
+    height: 100% !important;
+    width: 100% !important;
+    min-height: 500px !important;
+    background: #f8f9fa !important;
+    border-radius: 15px !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    display: block !important;
+}
+
+.leaflet-map-pane {
+    width: 100% !important;
+    height: 100% !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+}
+
+.leaflet-container .leaflet-control-container {
+    position: relative !important;
+    z-index: 1000 !important;
+}
+
+/* Ensure map stays visible during all resize events */
+@media (max-width: 768px) {
+    #passengerMap, #driverMap {
+        height: 100% !important;
+        min-height: 400px !important;
+    }
+    
+    .leaflet-container {
+        height: 100% !important;
+        min-height: 400px !important;
+    }
+}
+
+/* Navigation Styles */
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), 
+                linear-gradient(135deg, var(--jeepney-cyan) 0%, var(--jeepney-bright-cyan) 100%);
+    min-height: 100vh;
+    position: relative;
+}
+
+.hero-title {
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    font-size: 3.5rem;
+    margin-bottom: 2rem;
+}
+
+/* SAKAY NA Banner */
+.sakay-banner {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.jeepney-header {
+    background: var(--jeepney-yellow) !important;
+    color: var(--jeepney-cyan) !important;
+    font-size: 2rem;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    border: 3px solid var(--jeepney-cyan);
+}
+
+.jeepney-body {
+    background: var(--jeepney-white) !important;
+    border: 3px solid var(--jeepney-cyan);
+    border-top: none;
+}
+
+.character-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--white);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* Button Styles */
+.btn-passenger {
+    background: linear-gradient(45deg, #2196F3, #FF6347);
+    border: none;
+    color: var(--white);
+    font-size: 1.1rem;
+    padding: 12px 20px;
+    border-radius: 25px;
+    box-shadow: 0 4px 15px rgba(220, 20, 60, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-passenger:hover {
+    background: linear-gradient(45deg, #B71C1C, #2196F3);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 20, 60, 0.4);
+    color: var(--white);
+}
+
+.btn-driver {
+    background: linear-gradient(45deg, #FF1493, #2196F3);
+    border: none;
+    color: var(--white);
+    font-size: 1.1rem;
+    padding: 12px 20px;
+    border-radius: 25px;
+    box-shadow: 0 4px 15px rgba(255, 20, 147, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-driver:hover {
+    background: linear-gradient(45deg, #C71585, #8A2BE2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 20, 147, 0.4);
+    color: var(--white);
+}
+
+.btn-register {
+    background: linear-gradient(45deg, #00CED1, var(--jeepney-blue));
+    border: none;
+    color: var(--white);
+    font-size: 1.2rem;
+    padding: 15px 30px;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px rgba(0, 206, 209, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-register:hover {
+    background: linear-gradient(45deg, #008B8B, #4169E1);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 206, 209, 0.4);
+    color: var(--white);
+}
+
+.btn-tara-na {
+    background: linear-gradient(45deg, #00FF7F, #FFC107);
+    border: none;
+    color: var(--white);
+    font-size: 1.3rem;
+    padding: 15px 30px;
+    border-radius: 35px;
+    box-shadow: 0 4px 15px rgba(0, 255, 127, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-tara-na:hover {
+    background: linear-gradient(45deg, #00FF00, #228B22);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 255, 127, 0.4);
+    color: var(--white);
+}
+
+/* Registration Section */
+.registration-section {
+    max-width: 600px;
+    margin: 2rem auto;
+    border: 3px solid var(--jeepney-yellow);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+.registration-section h3 {
+    color: var(--jeepney-blue);
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+/* Form Styles */
+.form-control {
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: var(--jeepney-blue);
+    box-shadow: 0 0 0 0.2rem rgba(65, 105, 225, 0.25);
+}
+
+.form-select {
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 12px 15px;
+}
+
+/* Login/Register Pages */
+.login-body, .register-body {
+    background: linear-gradient(135deg, #FFC107 0%, #2196F3 50%, #2196F3 100%);
+}
+
+.login-card, .register-card {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    background: var(--white);
+}
+
+.login-card .card-body, .register-card .card-body {
+    border-radius: 20px;
+}
+
+/* Logo Placeholder */
+.logo-placeholder {
+    color: var(--jeepney-blue);
+    font-weight: bold;
+}
+
+/* Route Badges */
+.badge.bg-warning {
+    background-color: var(--binloc-color) !important;
+    color: var(--text-dark) !important;
+}
+
+.badge.bg-success {
+    background-color: var(--boquig-color) !important;
+}
+
+.badge.bg-primary {
+    background-color: var(--gueset-color) !important;
+}
+
+.badge.bg-danger {
+    background-color: var(--longos-color) !important;
+}
+
+.badge.bg-secondary {
+    background-color: var(--tondaligan-color) !important;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.card-header {
+    background: linear-gradient(45deg, var(--jeepney-blue), #2196F3);
+    color: var(--white);
+    border-radius: 15px 15px 0 0 !important;
+    border: none;
+    font-weight: bold;
+}
+
+/* Alerts */
+.alert {
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.alert-danger {
+    background: linear-gradient(45deg, #ffebee, #ffcdd2);
+    color: #c62828;
+    border-left: 4px solid #c62828;
+}
+
+.alert-success {
+    background: linear-gradient(45deg, #e8f5e8, #c8e6c9);
+    color: #2e7d32;
+    border-left: 4px solid #2e7d32;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+/* Accordion */
+.accordion-button {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.accordion-button:not(.collapsed) {
+    background: var(--jeepney-blue);
+    color: var(--white);
+}
+
+/* Footer */
+footer {
+    background: var(--text-dark) !important;
+    color: var(--white);
+    margin-top: auto;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .sakay-banner {
+        margin: 0 1rem;
+    }
+    
+    .registration-section {
+        margin: 1rem;
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .btn {
+        font-size: 0.9rem;
+        padding: 10px 20px;
+    }
+    
+    .character-icon {
+        width: 60px !important;
+        height: 60px !important;
+    }
+    
+    .character-icon i {
+        font-size: 1.5rem !important;
+        line-height: 60px !important;
+    }
+}
+
+/* Animation Classes */
+.fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.slide-in-left {
+    animation: slideInLeft 0.5s ease-in-out;
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.slide-in-right {
+    animation: slideInRight 0.5s ease-in-out;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Utility Classes */
+.text-jeepney-blue {
+    color: var(--jeepney-blue) !important;
+}
+
+.text-jeepney-yellow {
+    color: var(--jeepney-yellow) !important;
+}
+
+.bg-jeepney-gradient {
+    background: linear-gradient(135deg, var(--jeepney-blue) 0%, #2196F3 100%);
+}
+
+.shadow-jeepney {
+    box-shadow: 0 8px 25px rgba(65, 105, 225, 0.3) !important;
+}
+
+.border-jeepney {
+    border: 3px solid var(--jeepney-yellow) !important;
+}

@@ -1,0 +1,62 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".validate": "newData.hasChildren(['userId', 'fullName', 'email', 'role'])"
+      }
+    },
+    
+    "drivers": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".validate": "newData.hasChildren(['userId', 'driverCode', 'route']) && root.child('users').child($uid).child('role').val() == 'driver'"
+      }
+    },
+    
+    "driverCodes": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin'",
+        ".validate": "newData.hasChildren(['code', 'route', 'driverName', 'isActive'])"
+      }
+    },
+    
+    "trips": {
+      "$tripId": {
+        ".read": "auth != null && (newData.child('driverId').val() == auth.uid || newData.child('passengerId').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".write": "auth != null && (newData.child('driverId').val() == auth.uid || newData.child('passengerId').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".validate": "newData.hasChildren(['tripId', 'driverId', 'route', 'startTime', 'status'])"
+      }
+    },
+    
+    "locations": {
+      "$driverId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.uid == $driverId || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".validate": "newData.hasChildren(['userId', 'lat', 'lng', 'timestamp', 'status', 'route']) && root.child('users').child($driverId).child('role').val() == 'driver'"
+      }
+    },
+    
+    "routes": {
+      "$routeId": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin'",
+        ".validate": "newData.hasChildren(['routeId', 'routeName', 'color'])"
+      }
+    },
+    
+    "notifications": {
+      "$notificationId": {
+        ".read": "auth != null && (newData.child('targetUserId').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin'",
+        ".validate": "newData.hasChildren(['notificationId', 'type', 'message', 'timestamp'])"
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+[
+    {
+        "userId": "PSG_301137_2963",
+        "fullName": "JeepNi Admin",
+        "email": "admin@jeepni.local",
+        "contactNumber": "09123456789",
+        "role": "admin",
+        "passwordHash": "$2y$10$Jl0l3HyxAeMO0afofj1QQuMpvcpfhlTvXgbryl4EYbOlRzCOaqlhK",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754301137000,
+        "lastLogin": null
+    },
+    {
+        "userId": "PSG_374472_9779",
+        "fullName": "Test User",
+        "email": "test@example.com",
+        "contactNumber": "09123456789",
+        "role": "passenger",
+        "passwordHash": "$2y$10$8VlEoAj2Mfzmy4to1gAp1.iGELDphGHXp9UN69UxnG0dvyIf9MfWe",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754374472000,
+        "lastLogin": null
+    },
+    {
+        "userId": "DRV_375633_7028",
+        "fullName": "Test Driver",
+        "email": "testdriver@example.com",
+        "contactNumber": "09123456789",
+        "role": "driver",
+        "passwordHash": "$2y$10$8SQJCIyO8UwsxDfqqYb1NugwN3MELCn7ojCZK6qCfOYAaSdyLHK0C",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754375633000,
+        "lastLogin": null,
+        "driverData": {
+            "driverCode": "DRIVER001",
+            "route": "binloc",
+            "jeepneyNumber": "ABC-123",
+            "driverName": "Juan Dela Cruz",
+            "licenseNumber": null,
+            "status": "offline",
+            "isAvailable": false
+        }
+    }
+]

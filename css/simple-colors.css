@@ -1,0 +1,55 @@
+/* Simple Blue and Yellow Color Override */
+:root {
+    /* Override all colors to use only blue and yellow */
+    --jeepney-blue: #2196F3;
+    --jeepney-yellow: #FFC107;
+    --jeepney-light-blue: #E3F2FD;
+    --jeepney-dark-blue: #1976D2;
+    
+    /* Override all old color variables */
+    --jeepney-red: #2196F3;
+    --jeepney-green: #FFC107;
+    --jeepney-purple: #2196F3;
+    --jeepney-orange: #FFC107;
+}
+
+/* Button overrides */
+.btn-passenger {
+    background: linear-gradient(45deg, var(--jeepney-blue), var(--jeepney-dark-blue)) !important;
+    color: white !important;
+}
+
+.btn-driver {
+    background: linear-gradient(45deg, var(--jeepney-yellow), #FF8F00) !important;
+    color: var(--jeepney-dark-blue) !important;
+}
+
+.btn-register {
+    background: linear-gradient(45deg, var(--jeepney-blue), var(--jeepney-dark-blue)) !important;
+    color: white !important;
+}
+
+.btn-tara-na {
+    background: linear-gradient(45deg, var(--jeepney-yellow), #FF8F00) !important;
+    color: var(--jeepney-dark-blue) !important;
+}
+
+/* Dashboard background overrides */
+.dashboard-container {
+    background: linear-gradient(135deg, var(--jeepney-light-blue) 0%, var(--jeepney-blue) 100%) !important;
+}
+
+/* Card overrides */
+.dashboard-card {
+    border-color: var(--jeepney-blue) !important;
+}
+
+/* Status indicators */
+.status-online {
+    background-color: var(--jeepney-blue) !important;
+}
+
+.status-busy {
+    background-color: var(--jeepney-yellow) !important;
+    color: var(--jeepney-dark-blue) !important;
+}

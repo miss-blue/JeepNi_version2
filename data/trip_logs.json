@@ -1,0 +1,35 @@
+{
+    "trips": [
+        {
+            "id": "TRPTON0811174542",
+            "driver": "Working Driver",
+            "driver_code": "TON001",
+            "route": "Tondaligan",
+            "start_time": "17:45:42",
+            "end_time": "17:46:14",
+            "start_location": "16.0127381, 120.3320082",
+            "end_location": "16.0418776, 120.3344501",
+            "passengers": 5,
+            "fare_collected": 60,
+            "status": "Completed",
+            "date": "2025-08-11",
+            "created_at": "2025-08-11 17:45:42",
+            "completed_at": "2025-08-11 17:46:14"
+        },
+        {
+            "id": "TRPTON0811175052",
+            "driver": "Working Driver",
+            "driver_code": "TON001",
+            "route": "Tondaligan",
+            "start_time": "17:50:52",
+            "end_time": null,
+            "start_location": "16.0127381, 120.3320082",
+            "end_location": null,
+            "passengers": 0,
+            "fare_collected": 0,
+            "status": "In Progress",
+            "date": "2025-08-11",
+            "created_at": "2025-08-11 17:50:52"
+        }
+    ]
+}

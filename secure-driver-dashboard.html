@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JeepNi - Driver Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <link href="css/simple-colors.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%);
+            font-family: 'Nunito', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 120px 400px 1fr;
+            grid-template-rows: 300px 1fr;
+            gap: 20px;
+            height: calc(100vh - 40px);
+        }
+        
+        .sidebar {
+            background: #00BCD4;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            grid-row: 1 / 3;
+        }
+        
+        .logo-container {
+            background: #FFEB3B;
+            border-radius: 15px;
+            padding: 15px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .profile-container {
+            background: white;
+            border-radius: 50%;
+            padding: 15px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-container {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quick-actions {
+            background: #00BCD4;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .quick-actions h2 {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0 0 20px 0;
+            text-align: center;
+        }
+        
+        .trip-btn {
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .trip-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .start-trip {
+            background: #FFEB3B;
+            color: #00ACC1;
+        }
+        
+        .end-trip {
+            background: #FFB6C1;
+            color: #00ACC1;
+        }
+        
+        .today-trips {
+            background: #00BCD4;
+            border-radius: 20px;
+            padding: 20px;
+            color: white;
+        }
+        
+        .today-trips h2 {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0 0 20px 0;
+            text-align: center;
+        }
+        
+        .trip-info {
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 15px;
+            color: #00ACC1;
+            margin-bottom: 15px;
+        }
+        
+        .trip-headers {
+            background: #FFEB3B;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: #00ACC1;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .icon-legends {
+            background: #FFEB3B;
+            border-radius: 10px;
+            padding: 15px;
+            color: #00ACC1;
+        }
+        
+        .icon-legends h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px 0;
+            font-size: 12px;
+        }
+        
+        .route-icon {
+            width: 25px;
+            height: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+        }
+        
+        .map-container {
+            background: #00BCD4;
+            border-radius: 20px;
+            padding: 20px;
+            grid-row: 1 / 3;
+            position: relative;
+        }
+        
+        .map-content {
+            background: white;
+            border-radius: 15px;
+            height: 100%;
+            min-height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #driverMap {
+            width: 100%;
+            height: 100%;
+            min-height: 500px;
+            border-radius: 15px;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        .full-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #20C997;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 20px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+            border: 3px solid white;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .full-indicator::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, rgba(255,165,0,0.2) 50%, transparent 70%);
+            border-radius: 25px;
+            z-index: -1;
+            animation: pulseGlow 2s infinite;
+        }
+        
+        .full-indicator .exclamation {
+            font-size: 24px;
+            color: #FF6B35;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            animation: bounce 1.5s infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        
+        .trip-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 11px;
+        }
+        
+        .trip-row:last-child {
+            border-bottom: none;
+        }
+        
+        @media (max-width: 1200px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto;
+            }
+            
+            .sidebar {
+                grid-row: auto;
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="logo-container">
+                <img src="https://via.placeholder.com/50x50/FFB800/FFFFFF?text=JNi" alt="JeepNi Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+            </div>
+            
+            <div class="profile-container">
+                <i class="fas fa-user" style="color: #20C997; font-size: 24px;"></i>
+            </div>
+            
+            <div class="nav-container" onclick="logout()" style="cursor: pointer;" title="Logout">
+                <i class="fas fa-sign-out-alt" style="color: #20C997; font-size: 20px;"></i>
+            </div>
+        </div>
+        
+        <!-- Quick Actions Panel -->
+        <div class="quick-actions">
+            <h2>QUICK ACTIONS</h2>
+            
+            <button class="trip-btn start-trip" id="startTripBtn">
+                START TRIP
+            </button>
+            
+            <button class="trip-btn end-trip" id="endTripBtn">
+                END TRIP
+            </button>
+        </div>
+        
+        <!-- Today's Trips Panel -->
+        <div class="today-trips">
+            <h2>TODAY'S TRIPS</h2>
+            
+            <div class="trip-info">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <div>
+                        <div><strong>Route:</strong> <span id="currentRoute">Tondaligan</span></div>
+                        <div><strong>Plate Number:</strong> <span id="plateNumber">Tondaligan</span></div>
+                        <div><strong>Driver Code:</strong> <span id="driverCode">DR00112</span></div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div><strong>No. of Trips:</strong> <span id="tripCount">3</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="trip-headers">
+                <span>START TIME</span>
+                <span>END TIME</span>
+                <span>LOCATION COORDINATES</span>
+            </div>
+            
+            <div id="tripsList" style="max-height: 200px; overflow-y: auto;">
+                <!-- Trip entries will be populated here -->
+            </div>
+            
+            <div class="icon-legends">
+                <h3>ICON LEGENDS</h3>
+                <div class="legend-item">
+                    <div class="route-icon" style="background: #4169E1;">
+                        <i class="fas fa-bus" style="font-size: 8px;"></i>
+                    </div>
+                    <span>Gueset Route</span>
+                </div>
+                <div class="legend-item">
+                    <div class="route-icon" style="background: #FFD700; color: #333;">
+                        <i class="fas fa-bus" style="font-size: 8px;"></i>
+                    </div>
+                    <span>Binloc Route</span>
+                </div>
+                <div class="legend-item">
+                    <div class="route-icon" style="background: #DDA0DD;">
+                        <i class="fas fa-bus" style="font-size: 8px;"></i>
+                    </div>
+                    <span>Tondaligan Route</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Map Container -->
+        <div class="map-container">
+            <div class="map-content">
+                <div id="driverMap"></div>
+                <div class="full-indicator" id="fullIndicator" style="display: none;">
+                    <span class="exclamation">!</span>
+                    <span>FULL</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/driver-dashboard.js"></script>
+    <script>
+        // Driver dashboard functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get user from localStorage to match driver-dashboard.js
+            const userSession = localStorage.getItem('jeepniUserSession');
+            const sessionData = userSession ? JSON.parse(userSession) : null;
+            
+            if (!sessionData || !sessionData.user || sessionData.user.role !== 'driver') {
+                console.log('Access denied. Invalid or missing driver session.');
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            const user = sessionData.user;
+            
+            // Display driver information
+            document.getElementById('driverWelcome').textContent = `Welcome, ${user.fullName}`;
+            
+            if (user.driverData) {
+                document.getElementById('driverRoute').textContent = user.driverData.route.toUpperCase();
+                document.getElementById('driverVehicle').textContent = 
+                    `${user.driverData.vehicle.plateNumber} (${user.driverData.vehicle.model})`;
+                
+                document.getElementById('currentCapacity').value = user.driverData.capacity.current;
+                document.getElementById('driverStatus').value = user.driverData.status;
+            }
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Check for active trips and load today's trips
+            checkActiveTrip();
+            loadTodaysTrips();
+            
+            // Update trip UI initially
+            updateTripUI();
+        });
+        
+        function setupEventListeners() {
+            // Status change
+            document.getElementById('driverStatus').addEventListener('change', function() {
+                updateDriverStatus(this.value);
+            });
+            
+            // Capacity change
+            document.getElementById('currentCapacity').addEventListener('change', function() {
+                updateCapacity(parseInt(this.value));
+            });
+            
+            // Full toggle
+            document.getElementById('fullToggle').addEventListener('click', function() {
+                toggleFull();
+            });
+            
+            // Trip controls
+            document.getElementById('startTripBtn').addEventListener('click', startTrip);
+            document.getElementById('endTripBtn').addEventListener('click', endTrip);
+        }
+        
+        function updateDriverStatus(status) {
+            console.log('Updating driver status to:', status);
+            // TODO: Send to backend
+        }
+        
+        function updateCapacity(capacity) {
+            console.log('Updating capacity to:', capacity);
+            // TODO: Send to backend
+        }
+        
+        function toggleFull() {
+            const currentCapacity = document.getElementById('currentCapacity');
+            const fullButton = document.getElementById('fullToggle');
+            
+            if (currentCapacity.value == 20) {
+                currentCapacity.value = 0;
+                fullButton.classList.remove('btn-danger');
+                fullButton.classList.add('btn-warning');
+            } else {
+                currentCapacity.value = 20;
+                fullButton.classList.remove('btn-warning');
+                fullButton.classList.add('btn-danger');
+            }
+            updateCapacity(parseInt(currentCapacity.value));
+        }
+        
+        let currentTrip = null;
+        let currentLocation = null;
+
+        function startTrip() {
+            if (currentTrip) {
+                alert('You already have an active trip. Please end the current trip first.');
+                return;
+            }
+
+            const userSession = localStorage.getItem('jeepniUserSession');
+            const sessionData = userSession ? JSON.parse(userSession) : null;
+            if (!sessionData || !sessionData.user || !sessionData.user.driverData) {
+                alert('Driver information not found. Please refresh and try again.');
+                return;
+            }
+            const user = sessionData.user;
+
+            // Get current location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(async function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    currentLocation = `${lat}, ${lng}`;
+
+                    try {
+                        const response = await fetch('backend/api/start-trip.php', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                driver_code: user.driverData.driverCode,
+                                driver_name: user.fullName,
+                                route: user.driverData.route,
+                                start_location: currentLocation
+                            })
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            currentTrip = data.trip_data;
+                            updateTripUI();
+                            alert(`Trip started successfully! Trip ID: ${data.trip_id}`);
+                        } else {
+                            alert('Failed to start trip: ' + data.message);
+                        }
+                    } catch (error) {
+                        console.error('Error starting trip:', error);
+                        alert('Failed to start trip. Please try again.');
+                    }
+                }, function(error) {
+                    alert('Location access required to start trip. Please enable location services.');
+                });
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        function endTrip() {
+            if (!currentTrip) {
+                alert('No active trip to end.');
+                return;
+            }
+
+            // Get passenger count from user
+            const passengers = prompt('Enter number of passengers for this trip:', '0');
+            if (passengers === null) return; // User cancelled
+
+            // Get current location for end location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(async function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const endLocation = `${lat}, ${lng}`;
+
+                    try {
+                        const response = await fetch('backend/api/end-trip.php', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                trip_id: currentTrip.id,
+                                end_location: endLocation,
+                                passengers: parseInt(passengers) || 0,
+                                fare_collected: 0.00 // Will be updated when token payment system is implemented
+                            })
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            currentTrip = null;
+                            updateTripUI();
+                            alert('Trip completed successfully!');
+                            loadTodaysTrips(); // Refresh trip list
+                        } else {
+                            alert('Failed to end trip: ' + data.message);
+                        }
+                    } catch (error) {
+                        console.error('Error ending trip:', error);
+                        alert('Failed to end trip. Please try again.');
+                    }
+                }, function(error) {
+                    alert('Location access required to end trip. Please enable location services.');
+                });
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        function updateTripUI() {
+            const startBtn = document.getElementById('startTripBtn');
+            const endBtn = document.getElementById('endTripBtn');
+
+            if (currentTrip) {
+                startBtn.style.opacity = '0.5';
+                startBtn.disabled = true;
+                endBtn.style.opacity = '1';
+                endBtn.disabled = false;
+                endBtn.style.background = '#FF6B6B';
+                endBtn.textContent = 'END TRIP';
+            } else {
+                startBtn.style.opacity = '1';
+                startBtn.disabled = false;
+                endBtn.style.opacity = '0.5';
+                endBtn.disabled = true;
+                endBtn.style.background = '#FFB6C1';
+                endBtn.textContent = 'END TRIP';
+            }
+        }
+
+        async function checkActiveTrip() {
+            const userSession = localStorage.getItem('jeepniUserSession');
+            const sessionData = userSession ? JSON.parse(userSession) : null;
+            if (!sessionData || !sessionData.user || !sessionData.user.driverData) return;
+            const user = sessionData.user;
+
+            try {
+                const response = await fetch(`backend/api/get-active-trip.php?driver_code=${user.driverData.driverCode}`);
+                const data = await response.json();
+                
+                if (data.success && data.has_active_trip) {
+                    currentTrip = data.active_trip;
+                    updateTripUI();
+                }
+            } catch (error) {
+                console.error('Error checking active trip:', error);
+            }
+        }
+
+        async function loadTodaysTrips() {
+            const userSession = localStorage.getItem('jeepniUserSession');
+            const sessionData = userSession ? JSON.parse(userSession) : null;
+            if (!sessionData || !sessionData.user || !sessionData.user.driverData) return;
+            const user = sessionData.user;
+
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const response = await fetch(`backend/api/trip-logs.php?date=${today}&route=${user.driverData.route}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const tripsList = document.getElementById('tripsList');
+                    const tripCount = document.getElementById('tripCount');
+                    
+                    tripCount.textContent = data.trips.length;
+                    
+                    if (data.trips.length === 0) {
+                        tripsList.innerHTML = '<div style="text-align: center; padding: 20px; color: #ccc;">No trips today</div>';
+                    } else {
+                        tripsList.innerHTML = data.trips.map(trip => `
+                            <div class="trip-row">
+                                <span>${trip.start_time}</span>
+                                <span>${trip.end_time || 'Ongoing'}</span>
+                                <span style="font-size: 10px;">${trip.start_location}</span>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading today\'s trips:', error);
+            }
+        }
+        
+        function sendEmergencyAlert() {
+            if (confirm('Send emergency alert to passengers and admin?')) {
+                console.log('Sending emergency alert');
+                // TODO: Implement emergency alert
+            }
+        }
+        
+        // Add logout function
+        function logout() {
+            localStorage.removeItem('jeepniUserSession');
+            window.location.href = '/login.html';
+        }
+    </script>
+</body>
+</html>

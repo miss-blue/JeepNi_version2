@@ -1,0 +1,563 @@
+[
+    {
+        "userId": "PSG_1754376784_8325",
+        "fullName": "Test User",
+        "email": "test@example.com",
+        "contactNumber": "09123456789",
+        "role": "passenger",
+        "passwordHash": "$2y$10$.vplMNT9aCWx31NuoEsjEuughE19n.mjG\/m8GAAIKC0vdbMcLaEsa",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754376784000,
+        "lastLogin": 1754468710000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "DRV_1754376795_3843",
+        "fullName": "Juan Cruz",
+        "email": "driver@test.com",
+        "contactNumber": "09123456789",
+        "role": "driver",
+        "passwordHash": "$2y$10$qDXRMK5APeBhQoNbfPcpdOcFnFwmEbzQCrcWUGGl5u55rSWsTTtzq",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754376795000,
+        "lastLogin": 1754468711000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        },
+        "driverData": {
+            "driverCode": "DRIVER001",
+            "route": "binloc",
+            "jeepneyNumber": "DRIVER001",
+            "licenseNumber": "",
+            "status": "offline",
+            "isAvailable": false,
+            "capacity": {
+                "current": 0,
+                "maximum": 20
+            },
+            "vehicle": {
+                "plateNumber": "DRIVER001",
+                "model": "Jeepney",
+                "route": "binloc",
+                "capacity": 20
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754377857_5194",
+        "fullName": "Test Network",
+        "email": "network@test.com",
+        "contactNumber": "09123456789",
+        "role": "passenger",
+        "passwordHash": "$2y$10$LSc0GCHMZOY.Uj6y4O4SQeeqQ5TgAP1wdFwGsQrF2reu.sKffncC.",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754377857000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754378373_7434",
+        "fullName": "Final Test",
+        "email": "final@test.com",
+        "contactNumber": "09123456789",
+        "role": "passenger",
+        "passwordHash": "$2y$10$.oxOyUcOmkOaZ5JJxj3lJOWF0Zd55kNTtsSc9v\/fIizNcn8vrdIKS",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754378373000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754466612_6828",
+        "fullName": "Working Test",
+        "email": "working@test.com",
+        "contactNumber": "09123456789",
+        "role": "passenger",
+        "passwordHash": "$2y$10$uQrpQesCB8tkMEK3p\/U.neOdfeKyEE.CJsHvadYyyS3hdM\/DwEHT2",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754466612000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "DRV_1754468536_3406",
+        "fullName": "Final Test",
+        "email": "finaltest@example.com",
+        "contactNumber": "09987654321",
+        "role": "driver",
+        "passwordHash": "$2y$10$3Gwryg\/M9chEy1U1cMiyxemZjMjPaaFHPGKwEYP6Amszj75QWjad2",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754468536000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        },
+        "driverData": {
+            "driverCode": "DRIVER001",
+            "route": "binloc",
+            "jeepneyNumber": "DRIVER001",
+            "licenseNumber": "",
+            "status": "offline",
+            "isAvailable": false,
+            "capacity": {
+                "current": 0,
+                "maximum": 20
+            },
+            "vehicle": {
+                "plateNumber": "DRIVER001",
+                "model": "Jeepney",
+                "route": "binloc",
+                "capacity": 20
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754468713_4913",
+        "fullName": "System Test",
+        "email": "systemtest@example.com",
+        "contactNumber": "09999999999",
+        "role": "passenger",
+        "passwordHash": "$2y$10$6DXZ0JBbTzFdxiKblA9Qj.7IGJ2nvkC9WQhUOzw9rYymrqZK3q0f2",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754468713000,
+        "lastLogin": 1754919918000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754917485_6382",
+        "fullName": "New Test User",
+        "email": "newtest@example.com",
+        "contactNumber": "09123456788",
+        "role": "passenger",
+        "passwordHash": "$2y$10$kk5wq9Uc68aYoWWMJwLbsOiZUtgW3wtp58zWNP0wkqoqjGwRtgtjW",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754917485000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "DRV_1754918313_2807",
+        "fullName": "Test Driver",
+        "email": "driver@example.com",
+        "contactNumber": "09987654321",
+        "role": "driver",
+        "passwordHash": "$2y$10$6x\/\/f2PA0s3eWBB2pEBnMuofD\/UaOqkfdPUIB0zxjYyDL0HhuigfG",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754918313000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        },
+        "driverData": {
+            "driverCode": "DRIVER001",
+            "route": "binloc",
+            "jeepneyNumber": "DRIVER001",
+            "licenseNumber": "",
+            "status": "offline",
+            "isAvailable": false,
+            "capacity": {
+                "current": 0,
+                "maximum": 20
+            },
+            "vehicle": {
+                "plateNumber": "DRIVER001",
+                "model": "Jeepney",
+                "route": "binloc",
+                "capacity": 20
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754918320_6133",
+        "fullName": "Test Passenger",
+        "email": null,
+        "contactNumber": "09555555555",
+        "role": "passenger",
+        "passwordHash": "$2y$10$A67eMvPgiM8A7MIFGPII2ezaASIaKslmb4Cx6LFqOvx8\/KL7iFkz6",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754918320000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "DRV_1754918621_5345",
+        "fullName": "Firebase Ready User",
+        "email": "ready@firebase.com",
+        "contactNumber": "09777777777",
+        "role": "driver",
+        "passwordHash": "$2y$10$zKKxq5mM47Gmn1kaF.OI0OQ\/juoksGd2OzX.0ooWw\/NPvJtdgTL5a",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754918621000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        },
+        "driverData": {
+            "driverCode": "BOQ001",
+            "route": "boquig",
+            "jeepneyNumber": "BOQ001",
+            "licenseNumber": "",
+            "status": "offline",
+            "isAvailable": false,
+            "capacity": {
+                "current": 0,
+                "maximum": 20
+            },
+            "vehicle": {
+                "plateNumber": "BOQ001",
+                "model": "Jeepney",
+                "route": "boquig",
+                "capacity": 20
+            }
+        }
+    },
+    {
+        "userId": "DRV_1754919225_6422",
+        "fullName": "Firebase Test User",
+        "email": "firebase.test@example.com",
+        "contactNumber": "09222222222",
+        "role": "driver",
+        "passwordHash": "$2y$10$ap4ohlKEI0Sx5Z7gHyipk.EaFuDUVfHFmuaYhW8Oz8PciHaGyLWf.",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754919225000,
+        "lastLogin": 1754919539000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        },
+        "driverData": {
+            "driverCode": "LON001",
+            "route": "longos",
+            "jeepneyNumber": "LON001",
+            "licenseNumber": "",
+            "status": "offline",
+            "isAvailable": false,
+            "capacity": {
+                "current": 0,
+                "maximum": 20
+            },
+            "vehicle": {
+                "plateNumber": "LON001",
+                "model": "Jeepney",
+                "route": "longos",
+                "capacity": 20
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754919234_5350",
+        "fullName": "Second Firebase User",
+        "email": "second@firebase.com",
+        "contactNumber": "09333333333",
+        "role": "passenger",
+        "passwordHash": "$2y$10$\/9FSWPBS8NFxlft.ATvak.fFiOcSs8RUke25IHBD339.yCbMgkOQC",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754919234000,
+        "lastLogin": 1754919557000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "DRV_1754919351_7092",
+        "fullName": "Final Firebase Test",
+        "email": "final@firebase.test",
+        "contactNumber": "094444444457",
+        "role": "driver",
+        "passwordHash": "$2y$10$fHCpcfIhIHOO\/5kSuc\/te.GDUGBX7f8auP3NILJlOXu.jwM3OOVJ6",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754919351000,
+        "lastLogin": 1754930967000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        },
+        "driverData": {
+            "driverCode": "TONton001",
+            "route": "tondaligan",
+            "jeepneyNumber": "TON001",
+            "licenseNumber": "",
+            "status": "offline",
+            "isAvailable": false,
+            "capacity": {
+                "current": 0,
+                "maximum": 20
+            },
+            "vehicle": {
+                "plateNumber": "TON001",
+                "model": "Jeepney",
+                "route": "tondaligan",
+                "capacity": 20
+            }
+        },
+        "requirePasswordChange": true,
+        "tempPasswordExpiry": 1755017911,
+        "lastModified": 1754931511000
+    },
+    {
+        "userId": "PSG_1754920744_5751",
+        "fullName": "Admin User",
+        "email": "admin@jeepni.com",
+        "contactNumber": "09111111111",
+        "role": "passenger",
+        "passwordHash": "$2y$10$tGKHQZXRqvkjz0v0.9zmWut2dLQK.aL8YlMJlJOkBghMS6TGApbfu",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754920744000,
+        "lastLogin": 1754931647000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        },
+        "requirePasswordChange": true,
+        "tempPasswordExpiry": 1755017965,
+        "lastModified": 1754931565000
+    },
+    {
+        "userId": "PSG_1754920775_5254",
+        "fullName": "Login Test Passenger",
+        "email": "passenger@test.com",
+        "contactNumber": "09900000002",
+        "role": "passenger",
+        "passwordHash": "$2y$10$8JFQX4VpxeJDydZ65ZMeQuvkBBJOQOrEFiYm4sGjAeZ8M.pb\/Myjq",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754920775000,
+        "lastLogin": 1754933946000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "ADM_1754920776_1973",
+        "fullName": "Login Test Admin",
+        "email": "admin@test.com",
+        "contactNumber": "09900000003",
+        "role": "admin",
+        "passwordHash": "$2y$10$nKY7r97WjoFSthWFvP6TI.aL9jIAY4.Qo.rdzlLCAEmrXbdSKNKzK",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754920776000,
+        "lastLogin": 1754938840000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        },
+        "adminData": {
+            "permissions": [
+                "manage_users",
+                "manage_drivers",
+                "view_reports",
+                "system_admin"
+            ],
+            "accessLevel": "full"
+        }
+    },
+    {
+        "userId": "DRV_1754920784_9157",
+        "fullName": "Working Driver",
+        "email": "theworkingdriver@test.com",
+        "contactNumber": "09800000001",
+        "role": "driver",
+        "passwordHash": "$2y$10$Z.LOrBWdXY7whO0Pb7qw9ubozBXpeWGXqvp7lOgzEtsqSuFPs3Hy.",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754920784000,
+        "lastLogin": 1754938557000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        },
+        "driverData": {
+            "driverCode": "TON001",
+            "route": "tondaligan",
+            "jeepneyNumber": "TON001",
+            "licenseNumber": "",
+            "status": "offline",
+            "isAvailable": false,
+            "capacity": {
+                "current": 0,
+                "maximum": 20
+            },
+            "vehicle": {
+                "plateNumber": "TON001",
+                "model": "Jeepney",
+                "route": "tondaligan",
+                "capacity": 20
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754926385_5629",
+        "fullName": "Rica May Simbulan",
+        "email": "ricamaysimbulanmendes@gmail.com",
+        "contactNumber": "09518761787",
+        "role": "passenger",
+        "passwordHash": "$2y$10$IonvTfQlM0S80htGIPRCvevJ6udfIuhzI.0L1S\/vbkIzQEd\/vjmS6",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754926385000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754926785_4750",
+        "fullName": "Rica May Simbulan",
+        "email": null,
+        "contactNumber": "09199802828",
+        "role": "passenger",
+        "passwordHash": "$2y$10$ZnMRRoI1Syvk.0t.uuekzevtp.r0L1EQ3rWnpqQ7YQuNz3wuapTOy",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754926785000,
+        "lastLogin": null,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    },
+    {
+        "userId": "PSG_1754926839_3540",
+        "fullName": "Rics",
+        "email": null,
+        "contactNumber": "09199802829",
+        "role": "passenger",
+        "passwordHash": "$2y$10$ZfQBZFuryijdXZz54NfhQeUCv8fOdIUgZjLj3\/jkIPeFgdk2gy2BC",
+        "isVerified": true,
+        "isActive": true,
+        "registrationDate": 1754926839000,
+        "lastLogin": 1754926853000,
+        "profile": {
+            "avatar": null,
+            "preferences": {
+                "notifications": true,
+                "language": "en",
+                "theme": "light"
+            }
+        }
+    }
+]

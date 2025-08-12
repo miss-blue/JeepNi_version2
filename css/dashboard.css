@@ -1,0 +1,415 @@
+/* JeepNi Dashboard Styles */
+
+/* Sidebar Styles */
+.sidebar {
+    min-height: calc(100vh - 56px);
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+}
+
+.sidebar .nav-link {
+    color: var(--text-dark);
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    margin: 0.25rem 0;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.sidebar .nav-link:hover {
+    background: linear-gradient(45deg, var(--jeepney-blue), var(--jeepney-purple));
+    color: var(--white);
+    transform: translateX(5px);
+}
+
+.sidebar .nav-link.active {
+    background: linear-gradient(45deg, var(--jeepney-orange), var(--jeepney-red));
+    color: var(--white);
+    box-shadow: 0 4px 15px rgba(255, 140, 0, 0.3);
+}
+
+/* Tab Content */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Dashboard Stats Cards */
+.card.bg-primary,
+.card.bg-success,
+.card.bg-warning,
+.card.bg-info,
+.card.bg-danger {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.card.bg-primary:hover,
+.card.bg-success:hover,
+.card.bg-warning:hover,
+.card.bg-info:hover,
+.card.bg-danger:hover {
+    transform: scale(1.05);
+}
+
+.card.bg-primary {
+    background: linear-gradient(45deg, var(--jeepney-blue), #5a6fd8) !important;
+}
+
+.card.bg-success {
+    background: linear-gradient(45deg, var(--jeepney-green), #34a853) !important;
+}
+
+.card.bg-warning {
+    background: linear-gradient(45deg, var(--jeepney-yellow), #ffc107) !important;
+}
+
+.card.bg-info {
+    background: linear-gradient(45deg, #17a2b8, #20c997) !important;
+}
+
+.card.bg-danger {
+    background: linear-gradient(45deg, var(--jeepney-red), #e74c3c) !important;
+}
+
+/* Tables */
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.table thead th {
+    background: linear-gradient(45deg, var(--jeepney-blue), var(--jeepney-purple));
+    color: var(--white);
+    border: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr {
+    transition: background-color 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(65, 105, 225, 0.1);
+}
+
+.table td {
+    padding: 1rem 0.75rem;
+    vertical-align: middle;
+    border-color: #e9ecef;
+}
+
+/* Map Container */
+#adminMap,
+#driverMap,
+#passengerMap {
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+}
+
+.map-legend {
+    background: rgba(255,255,255,0.9);
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+}
+
+/* Buttons */
+.btn-sm {
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--jeepney-blue);
+    color: var(--jeepney-blue);
+    transition: all 0.3s ease;
+}
+
+.btn-outline-primary:hover {
+    background: var(--jeepney-blue);
+    border-color: var(--jeepney-blue);
+    transform: translateY(-1px);
+}
+
+/* Forms in Dashboard */
+.form-control,
+.form-select {
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--jeepney-blue);
+    box-shadow: 0 0 0 0.2rem rgba(65, 105, 225, 0.25);
+}
+
+/* Modal Styles */
+.modal-content {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.modal-header {
+    background: linear-gradient(45deg, var(--jeepney-blue), var(--jeepney-purple));
+    color: var(--white);
+    border: none;
+}
+
+.modal-header.bg-warning {
+    background: linear-gradient(45deg, var(--jeepney-yellow), var(--jeepney-orange)) !important;
+    color: var(--text-dark) !important;
+}
+
+.modal-header.bg-success {
+    background: linear-gradient(45deg, var(--jeepney-green), #34a853) !important;
+}
+
+.modal-footer {
+    border: none;
+    padding: 1.5rem;
+}
+
+/* Driver Dashboard Specific */
+.driver-status {
+    background: linear-gradient(45deg, var(--jeepney-green), #34a853);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+/* Passenger Dashboard Specific */
+.passenger-stats {
+    text-align: center;
+}
+
+.passenger-stats i {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Route Legend Styles */
+.route-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--light-gray);
+    border-radius: 10px;
+}
+
+.route-item {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.route-item i {
+    margin-right: 0.5rem;
+}
+
+/* Status Indicators */
+.status-online {
+    color: var(--jeepney-green);
+}
+
+.status-offline {
+    color: var(--dark-gray);
+}
+
+.status-full {
+    color: var(--jeepney-red);
+}
+
+.status-available {
+    color: var(--jeepney-green);
+}
+
+/* Notification Styles */
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--jeepney-red);
+    color: var(--white);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Trip Controls */
+.trip-controls {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    padding: 2rem;
+    margin: 1rem 0;
+}
+
+.trip-controls .btn {
+    margin: 0.5rem 0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Charts and Graphs */
+.chart-container {
+    position: relative;
+    height: 400px;
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.chart-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px dashed #dee2e6;
+    border-radius: 10px;
+    color: var(--dark-gray);
+}
+
+/* Responsive Dashboard */
+@media (max-width: 992px) {
+    .sidebar {
+        min-height: auto;
+    }
+    
+    .sidebar .nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 1rem 0;
+    }
+    
+    .sidebar .nav-link {
+        white-space: nowrap;
+        margin: 0 0.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .card.bg-primary,
+    .card.bg-success,
+    .card.bg-warning,
+    .card.bg-info {
+        margin-bottom: 1rem;
+    }
+    
+    .table-responsive {
+        border-radius: 10px;
+    }
+    
+    #adminMap,
+    #driverMap,
+    #passengerMap {
+        height: 300px !important;
+    }
+    
+    .modal-dialog {
+        margin: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .btn-lg {
+        font-size: 1rem;
+        padding: 0.75rem 1.5rem;
+    }
+    
+    .trip-controls {
+        padding: 1rem;
+    }
+    
+    .chart-container {
+        height: 250px;
+    }
+}
+
+/* Animation for real-time updates */
+.live-update {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(65, 105, 225, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(65, 105, 225, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(65, 105, 225, 0);
+    }
+}
+
+/* Loading States */
+.loading-row {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Success/Error States */
+.success-flash {
+    animation: successFlash 0.5s ease-in-out;
+}
+
+@keyframes successFlash {
+    0%, 100% {
+        background-color: transparent;
+    }
+    50% {
+        background-color: rgba(40, 167, 69, 0.2);
+    }
+}
+
+.error-flash {
+    animation: errorFlash 0.5s ease-in-out;
+}
+
+@keyframes errorFlash {
+    0%, 100% {
+        background-color: transparent;
+    }
+    50% {
+        background-color: rgba(220, 53, 69, 0.2);
+    }
+}

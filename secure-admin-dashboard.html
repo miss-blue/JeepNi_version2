@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JeepNi - Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    
+    <!-- Leaflet CSS for admin map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+        
+    <style>
+        .sidebar {
+            background: linear-gradient(180deg, #00E5FF 0%, #00BCD4 100%);
+            min-height: 100vh;
+            color: white;
+            border-right: 3px solid #FFEB3B;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.8);
+            transition: all 0.3s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #00ACC1;
+            background: rgba(255,235,59,0.9);
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 2px solid #FFEB3B;
+            box-shadow: 0 4px 15px rgba(0,188,212,0.3);
+        }
+        .map-container {
+            height: 400px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .route-legend {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.95);
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .driver-status-card {
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status-online { border-left-color: #28a745; }
+        .status-busy { border-left-color: #ffc107; }
+        .status-offline { border-left-color: #dc3545; }
+        .prediction-preview {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .urgent-notification {
+            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .time-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .driver-schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: white;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+            .map-container {
+                height: 300px;
+            }
+        }
+        
+        /* Admin Map Pulsing Animation */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 188, 212, 0.7);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(0, 188, 212, 0.3);
+                transform: scale(1.05);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 188, 212, 0);
+                transform: scale(1);
+            }
+        }
+        
+        .leaflet-container {
+            font-family: inherit;
+        }
+        
+        .custom-driver-marker, .custom-passenger-marker {
+            border: none !important;
+            background: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid" style="background: #f0f8ff;">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4><i class="fas fa-bus me-2"></i>JeepNi Admin</h4>
+                        <small id="adminInfo">Loading...</small>
+                    </div>
+                    
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-tab="overview">
+                                <i class="fas fa-tachometer-alt me-2"></i>Overview
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="drivers">
+                                <i class="fas fa-steering-wheel me-2"></i>Drivers & Passengers
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="realtime-map">
+                                <i class="fas fa-map me-2"></i>Real-time Map
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="trips">
+                                <i class="fas fa-route me-2"></i>Trip Logs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="predictions">
+                                <i class="fas fa-chart-line me-2"></i>ML Predictions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="announcements">
+                                <i class="fas fa-bullhorn me-2"></i>Announcements
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="scheduling">
+                                <i class="fas fa-calendar-alt me-2"></i>Driver Scheduling
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="timesheet">
+                                <i class="fas fa-clock me-2"></i>Time In/Out
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <div class="mt-4 pt-4 border-top border-light">
+                        <button class="btn btn-outline-light btn-sm w-100" onclick="logout()">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4" style="background: #f8f9fa; min-height: 100vh;">
+                
+                <!-- Overview Tab -->
+                <div id="overview" class="tab-content active">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom" style="background: white; margin: -15px -15px 20px -15px; padding: 20px 20px 15px 20px; border-radius: 0 0 15px 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <h1 class="h2" style="color: #00ACC1; font-weight: bold;">Admin Dashboard</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0">
+                            <div class="btn-group me-2">
+                                <button type="button" class="btn btn-outline-primary" onclick="refreshAllData()">
+                                    <i class="fas fa-sync-alt me-1"></i>Refresh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="row">
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h4 id="totalDrivers">0</h4>
+                                        <small>Total Drivers</small>
+                                    </div>
+                                    <i class="fas fa-steering-wheel fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h4 id="totalPassengers">0</h4>
+                                        <small>Total Passengers</small>
+                                    </div>
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h4 id="activeJeepneys">0</h4>
+                                        <small>Active Jeepneys</small>
+                                    </div>
+                                    <i class="fas fa-bus fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h4 id="totalTrips">0</h4>
+                                        <small>Trips Today</small>
+                                    </div>
+                                    <i class="fas fa-route fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed User Lists -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card" style="border: 2px solid #FFEB3B; box-shadow: 0 4px 15px rgba(0,188,212,0.2);">
+                                <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%); color: white; border-bottom: 2px solid #FFEB3B;">
+                                    <h5 class="mb-0"><i class="fas fa-steering-wheel me-2"></i>Registered Drivers</h5>
+                                    <button class="btn btn-light btn-sm" onclick="printDrivers()" title="Print Driver List">
+                                        <i class="fas fa-print me-1"></i>Print
+                                    </button>
+                                </div>
+                                <div class="card-body" style="background: #f8f9fa; max-height: 400px; overflow-y: auto;">
+                                    <div id="overviewDriversContainer">
+                                        <!-- Drivers will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card" style="border: 2px solid #FFEB3B; box-shadow: 0 4px 15px rgba(0,188,212,0.2);">
+                                <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%); color: white; border-bottom: 2px solid #FFEB3B;">
+                                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Registered Passengers</h5>
+                                    <button class="btn btn-light btn-sm" onclick="printPassengers()" title="Print Passenger List">
+                                        <i class="fas fa-print me-1"></i>Print
+                                    </button>
+                                </div>
+                                <div class="card-body" style="background: #f8f9fa; max-height: 400px; overflow-y: auto;">
+                                    <div id="overviewPassengersContainer">
+                                        <!-- Passengers will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drivers & Passengers Tab -->
+                <div id="drivers" class="tab-content">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom" style="background: white; margin: -15px -15px 20px -15px; padding: 20px 20px 15px 20px; border-radius: 0 0 15px 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <h1 class="h2" style="color: #00ACC1; font-weight: bold;">Drivers & Passengers</h1>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card" style="border: 2px solid #FFEB3B; box-shadow: 0 4px 15px rgba(0,188,212,0.2);">
+                                <div class="card-header" style="background: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%); color: white; border-bottom: 2px solid #FFEB3B;">
+                                    <h5><i class="fas fa-steering-wheel me-2"></i>Registered Drivers</h5>
+                                </div>
+                                <div class="card-body" style="background: #f8f9fa;">
+                                    <div id="driversContainer">
+                                        <!-- Drivers will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card" style="border: 2px solid #FFEB3B; box-shadow: 0 4px 15px rgba(0,188,212,0.2);">
+                                <div class="card-header" style="background: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%); color: white; border-bottom: 2px solid #FFEB3B;">
+                                    <h5><i class="fas fa-users me-2"></i>Registered Passengers</h5>
+                                </div>
+                                <div class="card-body" style="background: #f8f9fa;">
+                                    <div id="passengersContainer">
+                                        <!-- Passengers will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Map Tab -->
+                <div id="realtime-map" class="tab-content">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom" style="background: white; margin: -15px -15px 20px -15px; padding: 20px 20px 15px 20px; border-radius: 0 0 15px 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <h1 class="h2" style="color: #00ACC1; font-weight: bold;">Real-time Map</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0">
+                            <div class="btn-group me-2">
+                                <button type="button" class="btn btn-outline-primary" onclick="refreshAdminMap()">
+                                    <i class="fas fa-sync-alt me-1"></i>Refresh Map
+                                </button>
+                                <button type="button" class="btn btn-outline-success" onclick="toggleDriverTracking()">
+                                    <i class="fas fa-broadcast-tower me-1"></i>Live Tracking
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Map Controls -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <div class="card" style="border: 2px solid #FFEB3B;">
+                                <div class="card-body py-2">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="d-flex align-items-center">
+                                                <span class="me-3"><strong>Map Legend:</strong></span>
+                                                <span class="badge bg-success me-2">🚌 Active Drivers</span>
+                                                <span class="badge bg-info me-2">🎒 Schools</span>
+                                                <span class="badge bg-warning me-2">🛍️ Malls</span>
+                                                <span class="badge bg-secondary me-2">⛪ Churches</span>
+                                                <span class="badge bg-danger me-2">🏥 Hospitals</span>
+                                                <span class="badge bg-primary me-2">🏖️ Beach Areas</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 text-end">
+                                            <small class="text-muted">Last Updated: <span id="mapLastUpdate">Loading...</span></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Interactive Map -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card" style="border: 2px solid #00BCD4; box-shadow: 0 4px 15px rgba(0,188,212,0.2);">
+                                <div class="card-header" style="background: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%); color: white;">
+                                    <h5 class="mb-0"><i class="fas fa-map-marked-alt me-2"></i>Live Transport Monitoring</h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div id="adminMapContainer" style="height: 650px; width: 100%; border-radius: 0 0 8px 8px; overflow: hidden; background: #f8f9fa;">
+                                        <!-- Interactive admin map will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trip Logs Tab -->
+                <div id="trips" class="tab-content">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom" style="background: white; margin: -15px -15px 20px -15px; padding: 20px 20px 15px 20px; border-radius: 0 0 15px 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <h1 class="h2" style="color: #00ACC1; font-weight: bold;">Trip Logs</h1>
+                        <button class="btn btn-success" onclick="exportTripsCSV()">
+                            <i class="fas fa-download me-1"></i>Export CSV
+                        </button>
+                    </div>
+
+                    <!-- Trip Summary Statistics -->
+                    <div class="row mb-3">
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card" style="border-left: 4px solid #28a745; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4 id="completedTrips" class="text-success">0</h4>
+                                            <small class="text-muted">Completed Trips</small>
+                                        </div>
+                                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card" style="border-left: 4px solid #ffc107; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4 id="activeTrips" class="text-warning">0</h4>
+                                            <small class="text-muted">Active Trips</small>
+                                        </div>
+                                        <i class="fas fa-clock fa-2x text-warning"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card" style="border-left: 4px solid #17a2b8; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4 id="totalPassengers" class="text-info">0</h4>
+                                            <small class="text-muted">Total Passengers</small>
+                                        </div>
+                                        <i class="fas fa-users fa-2x text-info"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card" style="border-left: 4px solid #6f42c1; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4 id="totalFares" class="text-purple">₱0</h4>
+                                            <small class="text-muted">Total Fares</small>
+                                        </div>
+                                        <i class="fas fa-coins fa-2x text-purple"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card" style="border: 2px solid #00BCD4; box-shadow: 0 4px 15px rgba(0,188,212,0.2);">
+                                <div class="card-header" style="background: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%); color: white; border-bottom: 2px solid #FFEB3B;">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <h5 class="mb-0"><i class="fas fa-route me-2"></i>Trip History</h5>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="d-flex gap-2">
+                                                <input type="date" class="form-control" id="tripDateFilter" onchange="filterTrips()" value="2025-08-11">
+                                                <select class="form-select" id="routeFilter" onchange="filterTrips()">
+                                                    <option value="">All Routes</option>
+                                                    <option value="Binloc">Binloc</option>
+                                                    <option value="Boquig">Boquig</option>
+                                                    <option value="Longos">Longos</option>
+                                                    <option value="Tondaligan">Tondaligan</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body" style="background: #f8f9fa;">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" style="background: white;">
+                                            <thead style="background: #00BCD4; color: white;">
+                                                <tr>
+                                                    <th>Trip ID</th>
+                                                    <th>Driver</th>
+                                                    <th>Route</th>
+                                                    <th>Start Time</th>
+                                                    <th>End Time</th>
+                                                    <th>Start Location</th>
+                                                    <th>End Location</th>
+                                                    <th>Passengers</th>
+                                                    <th>Fare (₱)</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tripsTableBody">
+                                                <!-- Trip logs will be loaded here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div id="noTripsMessage" class="text-center py-4" style="display: none;">
+                                        <i class="fas fa-exclamation-circle fa-3x text-muted mb-3"></i>
+                                        <h5 class="text-muted">No trip logs found</h5>
+                                        <p class="text-muted">Trip logs will appear here when drivers start and complete trips using the driver dashboard.</p>
+                                        <p class="text-muted"><small>Drivers can use the "Start Trip" and "End Trip" buttons in their dashboard to log real trips with passenger counts.</small></p>
+                                        <p class="text-muted"><small>Note: Fare collection will be automated when the token payment system is implemented.</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ML Predictions Tab -->
+                <div id="predictions" class="tab-content">
+                    <div class="container-fluid">
+                        <h1 class="h2">ML Predictions for Authentic Dagupan City Stops</h1>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-brain me-2"></i>Intelligent Passenger Demand Prediction
+                                        </h5>
+                                        <p class="text-muted">Advanced ML predictions using stop category, historical patterns, time patterns, passenger context, and location coordinates for 26 authentic stops.</p>
+                                        
+                                        <div class="row mb-4">
+                                            <div class="col-md-6">
+                                                <label for="predictionStopSelect" class="form-label">
+                                                    <i class="fas fa-map-marker-alt me-1"></i>Select Stop Location:
+                                                </label>
+                                                <select id="predictionStopSelect" class="form-select">
+                                                    <option value="">Loading stops...</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 d-flex align-items-end">
+                                                <div class="d-flex gap-2 w-100">
+                                                    <button id="generatePredictionsBtn" class="btn btn-primary flex-grow-1" onclick="generatePredictions()">
+                                                        <i class="fas fa-brain me-2"></i>Generate ML Predictions
+                                                    </button>
+                                                    <button class="btn btn-outline-success" onclick="exportPredictionsCSV()" title="Export predictions to CSV">
+                                                        <i class="fas fa-download me-2"></i>Export CSV
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div id="predictionLoadingSpinner" class="text-center py-3" style="display: none;">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Generating predictions...</span>
+                                            </div>
+                                            <p class="mt-2 text-muted">Running ML analysis on selected stop...</p>
+                                        </div>
+                                        
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            <strong>ML Variables Used:</strong> Stop category (educational, commercial, medical, etc.), historical passenger patterns, time of day analysis, passenger context (students, workers, residents), and geographic coordinates.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-12">
+                                <div class="card mt-3">
+                                    <div class="card-body">
+                                        <div id="predictionsContainer">
+                                            <!-- ML predictions will be displayed here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+
+                    </div>
+                </div>
+
+                <!-- Announcements Tab -->
+                <div id="announcements" class="tab-content">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Broadcast Announcements</h1>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-bullhorn me-2"></i>Send Announcement</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form onsubmit="sendAnnouncement(event)">
+                                        <div class="mb-3">
+                                            <label for="announcementTitle" class="form-label">Title</label>
+                                            <input type="text" class="form-control" id="announcementTitle" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="announcementMessage" class="form-label">Message</label>
+                                            <textarea class="form-control" id="announcementMessage" rows="4" required></textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="announcementTarget" class="form-label">Send To</label>
+                                            <select class="form-select" id="announcementTarget">
+                                                <option value="all">All Users</option>
+                                                <option value="drivers">Drivers Only</option>
+                                                <option value="passengers">Passengers Only</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-paper-plane me-1"></i>Send Announcement
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="urgent-notification">
+                                <h5><i class="fas fa-exclamation-triangle me-2"></i>Urgent Driver Notification</h5>
+                                <p>Send urgent messages that will pop up on driver screens immediately</p>
+                                <form onsubmit="sendUrgentNotification(event)">
+                                    <div class="mb-3">
+                                        <select class="form-select" id="urgentDriver">
+                                            <option value="">Select Driver</option>
+                                            <!-- Drivers will be loaded here -->
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <textarea class="form-control" id="urgentMessage" rows="3" placeholder="Urgent message..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="fas fa-bolt me-1"></i>Send Urgent Message
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Driver Scheduling Tab -->
+                <div id="scheduling" class="tab-content">
+                    <div class="container-fluid">
+                        <h1 class="h2">Driver Scheduling & Jeepney Assignment</h1>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Driver-Jeepney Scheduling System</h5>
+                                        <button class="btn btn-primary" onclick="showAddScheduleModal()">
+                                            <i class="fas fa-plus me-2"></i>Create New Assignment
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <select id="statusFilter" class="form-select" onchange="filterSchedules()">
+                                                        <option value="">All Statuses</option>
+                                                        <option value="scheduled">Scheduled</option>
+                                                        <option value="completed">Completed</option>
+                                                        <option value="cancelled">Cancelled</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <select id="routeFilter" class="form-select" onchange="filterSchedules()">
+                                                        <option value="">All Routes</option>
+                                                        <option value="Binloc">Binloc</option>
+                                                        <option value="Tondaligan">Tondaligan</option>
+                                                        <option value="Boquig">Boquig</option>
+                                                        <option value="Gueset">Gueset</option>
+                                                        <option value="Longos">Longos</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="date" id="dateFilter" class="form-control" onchange="filterSchedules()">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="table-responsive">
+                                            <table class="table table-striped table-hover">
+                                                <thead class="table-dark">
+                                                    <tr>
+                                                        <th>Driver Info</th>
+                                                        <th>Jeepney Assignment</th>
+                                                        <th>Dispatch Schedule</th>
+                                                        <th>Status</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="schedulingTableBody">
+                                                    <!-- Schedule entries will be loaded here -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        
+                                        <div id="noSchedulesMessage" class="text-center py-4" style="display: none;">
+                                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                                            <h5 class="text-muted">No scheduling assignments found</h5>
+                                            <p class="text-muted">Create driver-jeepney assignments to manage dispatch schedules.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Summary Cards -->
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="card text-white bg-primary">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-calendar-check fa-2x me-3"></i>
+                                            <div>
+                                                <h6 class="card-title mb-0">Today's Assignments</h6>
+                                                <h4 class="mb-0" id="todayAssignments">0</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-white bg-success">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-check-circle fa-2x me-3"></i>
+                                            <div>
+                                                <h6 class="card-title mb-0">Completed</h6>
+                                                <h4 class="mb-0" id="completedAssignments">0</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-white bg-warning">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-clock fa-2x me-3"></i>
+                                            <div>
+                                                <h6 class="card-title mb-0">Scheduled</h6>
+                                                <h4 class="mb-0" id="scheduledAssignments">0</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-white bg-danger">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-times-circle fa-2x me-3"></i>
+                                            <div>
+                                                <h6 class="card-title mb-0">Cancelled</h6>
+                                                <h4 class="mb-0" id="cancelledAssignments">0</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Time In/Out Tab -->
+                <div id="timesheet" class="tab-content">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Driver Time In/Out</h1>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-clock me-2"></i>Driver Attendance Today</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row" id="timesheetContainer">
+                                        <!-- Driver time cards will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Schedule Modal -->
+    <div class="modal fade" id="addScheduleModal" tabindex="-1" aria-labelledby="addScheduleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addScheduleModalLabel">
+                        <i class="fas fa-calendar-plus me-2"></i>Create Driver-Jeepney Assignment
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="scheduleForm">
+                        <div class="row">
+                            <!-- Driver Information -->
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3"><i class="fas fa-user me-1"></i>Driver Information</h6>
+                                <div class="mb-3">
+                                    <label for="driverSelect" class="form-label">Select Driver *</label>
+                                    <select class="form-select" id="driverSelect" required>
+                                        <option value="">Choose driver...</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="contactDetails" class="form-label">Contact Details (Optional)</label>
+                                    <input type="text" class="form-control" id="contactDetails" placeholder="Additional contact info">
+                                </div>
+                            </div>
+                            
+                            <!-- Jeepney Assignment -->
+                            <div class="col-md-6">
+                                <h6 class="text-success mb-3"><i class="fas fa-bus me-1"></i>Jeepney Assignment</h6>
+                                <div class="mb-3">
+                                    <label for="jeepneyId" class="form-label">Jeepney ID / Plate Number *</label>
+                                    <input type="text" class="form-control" id="jeepneyId" required placeholder="e.g., JNI-001">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="jeepneyRoute" class="form-label">Route *</label>
+                                    <select class="form-select" id="jeepneyRoute" required>
+                                        <option value="">Select route...</option>
+                                        <option value="Binloc">Binloc</option>
+                                        <option value="Tondaligan">Tondaligan</option>
+                                        <option value="Boquig">Boquig</option>
+                                        <option value="Gueset">Gueset</option>
+                                        <option value="Longos">Longos</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="jeepneyCapacity" class="form-label">Capacity (Optional)</label>
+                                    <input type="number" class="form-control" id="jeepneyCapacity" placeholder="e.g., 16" min="10" max="30">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Dispatch Schedule -->
+                            <div class="col-md-8">
+                                <h6 class="text-warning mb-3"><i class="fas fa-clock me-1"></i>Dispatch Schedule</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="dispatchDate" class="form-label">Dispatch Date *</label>
+                                            <input type="date" class="form-control" id="dispatchDate" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="dispatchTime" class="form-label">Dispatch Time *</label>
+                                            <input type="time" class="form-control" id="dispatchTime" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="returnTime" class="form-label">Est. Return Time</label>
+                                            <input type="time" class="form-control" id="returnTime">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Assignment Status -->
+                            <div class="col-md-4">
+                                <h6 class="text-info mb-3"><i class="fas fa-flag me-1"></i>Assignment Status</h6>
+                                <div class="mb-3">
+                                    <label for="assignmentStatus" class="form-label">Status</label>
+                                    <select class="form-select" id="assignmentStatus">
+                                        <option value="scheduled">Scheduled</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="cancelled">Cancelled</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="specialNotes" class="form-label">Notes or Special Instructions (Optional)</label>
+                            <textarea class="form-control" id="specialNotes" rows="3" placeholder="Any special instructions for this assignment..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveScheduleAssignment()">
+                        <i class="fas fa-save me-1"></i>Save Assignment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Leaflet JS for admin map -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <script src="js/secure-auth.js"></script>
+    <script>
+        let currentTab = 'overview';
+
+        // Tab navigation
+        document.querySelectorAll('[data-tab]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabName = this.getAttribute('data-tab');
+                showTab(tabName);
+            });
+        });
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('[data-tab]').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            
+            currentTab = tabName;
+            
+            // Load tab-specific data
+            switch(tabName) {
+                case 'overview':
+                    loadOverviewData();
+                    break;
+                case 'drivers':
+                    loadDriversAndPassengers();
+                    break;
+                case 'realtime-map':
+                    // Initialize admin map when Real-time Map tab is shown
+                    if (!adminMap) {
+                        setTimeout(() => {
+                            initializeAdminMap();
+                        }, 100);
+                    } else {
+                        // Refresh existing map
+                        setTimeout(() => {
+                            adminMap.invalidateSize(true);
+                            refreshAdminMap();
+                        }, 100);
+                    }
+                    break;
+                case 'trips':
+                    loadTripLogs();
+                    break;
+                case 'predictions':
+                    loadPredictionsPreview();
+                    break;
+                case 'announcements':
+                    loadDriversList();
+                    break;
+                case 'scheduling':
+                    loadScheduling();
+                    break;
+                case 'timesheet':
+                    loadTimesheet();
+                    break;
+            }
+        }
+
+        // API request helper function
+        async function apiRequest(url) {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return await response.json();
+        }
+
+        // Load functions for each tab
+        async function loadOverviewData() {
+            try {
+                // Load statistics
+                const stats = await apiRequest('/backend/api/admin-stats.php');
+                document.getElementById('totalDrivers').textContent = stats.total_drivers || 0;
+                document.getElementById('totalPassengers').textContent = stats.total_passengers || 0;
+                document.getElementById('activeJeepneys').textContent = stats.active_jeepneys || 0;
+                document.getElementById('totalTrips').textContent = stats.trips_today || 0;
+                
+                // Load detailed user lists for overview
+                await loadOverviewUserLists();
+            } catch (error) {
+                console.error('Error loading overview:', error);
+            }
+        }
+
+        async function loadOverviewUserLists() {
+            try {
+                const users = await apiRequest('/backend/api/admin-users.php');
+                
+                // Load drivers with edit functionality
+                const driversHtml = users.drivers.map((driver, index) => `
+                    <div class="user-card mb-3" style="border: 1px solid #00BCD4; border-radius: 8px; padding: 15px; background: white;">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="user-info" style="flex: 1;">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="badge bg-info me-2">#${index + 1}</span>
+                                    <div class="status-indicator ${driver.is_online ? 'online' : 'offline'}" style="width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; background: ${driver.is_online ? '#4CAF50' : '#9E9E9E'};"></div>
+                                    <strong style="color: #00ACC1;">${driver.full_name}</strong>
+                                    <span class="badge ${driver.is_online ? 'bg-success' : 'bg-secondary'} ms-2">${driver.is_online ? 'Online' : 'Offline'}</span>
+                                </div>
+                                <div class="user-details" style="font-size: 0.9em; color: #666;">
+                                    <div><strong>Email:</strong> <span class="editable-field" data-field="email" data-user-id="${driver.user_id}" style="cursor: pointer; padding: 2px 4px; border-radius: 3px;" title="Click to edit">${driver.email || 'Not provided'}</span></div>
+                                    <div><strong>Phone:</strong> <span class="editable-field" data-field="contact_number" data-user-id="${driver.user_id}" style="cursor: pointer; padding: 2px 4px; border-radius: 3px;" title="Click to edit">${driver.contact_number}</span></div>
+                                    <div><strong>Driver Code:</strong> <span class="editable-field" data-field="driver_code" data-user-id="${driver.user_id}" style="cursor: pointer; padding: 2px 4px; border-radius: 3px;" title="Click to edit">${driver.driver_code || 'Not assigned'}</span></div>
+                                    <div><strong>Route:</strong> <span class="editable-field" data-field="route" data-user-id="${driver.user_id}" style="cursor: pointer; padding: 2px 4px; border-radius: 3px;" title="Click to edit">${driver.route || 'Not assigned'}</span></div>
+                                    <div><strong>Jeepney:</strong> <span class="editable-field" data-field="jeepney_number" data-user-id="${driver.user_id}" style="cursor: pointer; padding: 2px 4px; border-radius: 3px;" title="Click to edit">${driver.jeepney_number || 'Not assigned'}</span></div>
+                                    <div style="color: #999; font-size: 0.8em; margin-top: 5px;">
+                                        Joined: ${new Date(driver.created_at).toLocaleDateString()}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="user-actions">
+                                <button class="btn btn-sm btn-outline-warning me-1" onclick="resetPassword('${driver.user_id}', '${driver.full_name}')" title="Reset Password">
+                                    <i class="fas fa-key"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="editUser('${driver.user_id}', 'driver')" title="Edit Driver">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('overviewDriversContainer').innerHTML = driversHtml || '<p class="text-muted text-center">No drivers registered yet.</p>';
+                
+                // Load passengers with edit functionality
+                const passengersHtml = users.passengers.map((passenger, index) => `
+                    <div class="user-card mb-3" style="border: 1px solid #00BCD4; border-radius: 8px; padding: 15px; background: white;">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="user-info" style="flex: 1;">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="badge bg-info me-2">#${index + 1}</span>
+                                    <strong style="color: #00ACC1;">${passenger.full_name}</strong>
+                                </div>
+                                <div class="user-details" style="font-size: 0.9em; color: #666;">
+                                    <div><strong>Email:</strong> <span class="editable-field" data-field="email" data-user-id="${passenger.user_id}" style="cursor: pointer; padding: 2px 4px; border-radius: 3px;" title="Click to edit">${passenger.email || 'Not provided'}</span></div>
+                                    <div><strong>Phone:</strong> <span class="editable-field" data-field="contact_number" data-user-id="${passenger.user_id}" style="cursor: pointer; padding: 2px 4px; border-radius: 3px;" title="Click to edit">${passenger.contact_number}</span></div>
+                                    <div style="color: #999; font-size: 0.8em; margin-top: 5px;">
+                                        Joined: ${new Date(passenger.created_at).toLocaleDateString()}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="user-actions">
+                                <button class="btn btn-sm btn-outline-warning me-1" onclick="resetPassword('${passenger.user_id}', '${passenger.full_name}')" title="Reset Password">
+                                    <i class="fas fa-key"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="editUser('${passenger.user_id}', 'passenger')" title="Edit Passenger">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('overviewPassengersContainer').innerHTML = passengersHtml || '<p class="text-muted text-center">No passengers registered yet.</p>';
+                
+                // Add click-to-edit functionality
+                initEditableFields();
+                
+            } catch (error) {
+                console.error('Error loading user lists:', error);
+            }
+        }
+
+        async function loadDriversAndPassengers() {
+            try {
+                const users = await apiRequest('/backend/api/admin-users.php');
+                
+                // Load drivers
+                const driversHtml = users.drivers.map(driver => `
+                    <div class="driver-status-card ${driver.is_online ? 'status-online' : 'status-offline'}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong>${driver.full_name}</strong>
+                                <br><small>Route: ${driver.route || 'Not assigned'}</small>
+                                <br><small>Jeep: ${driver.jeepney_number || 'Not assigned'}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge ${driver.is_online ? 'bg-success' : 'bg-secondary'}">
+                                    ${driver.is_online ? 'Online' : 'Offline'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('driversContainer').innerHTML = driversHtml || '<p class="text-muted">No drivers registered yet.</p>';
+                
+                // Load passengers
+                const passengersHtml = users.passengers.map(passenger => `
+                    <div class="driver-status-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong>${passenger.full_name}</strong>
+                                <br><small>${passenger.email}</small>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">Registered: ${new Date(passenger.created_at).toLocaleDateString()}</small>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('passengersContainer').innerHTML = passengersHtml || '<p class="text-muted">No passengers registered yet.</p>';
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        function loadRealtimeMap() {
+            // Initialize real-time map with live jeepney locations
+            console.log('Loading real-time map...');
+        }
+
+        async function loadTripLogs() {
+            console.log('Loading trip logs...');
+            try {
+                const response = await fetch('backend/api/trip-logs.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayTripLogs(data.trips);
+                    updateTripStatistics(data.trips);
+                } else {
+                    console.error('Failed to load trip logs');
+                    showNoTripsMessage();
+                }
+            } catch (error) {
+                console.error('Error loading trip logs:', error);
+                showNoTripsMessage();
+            }
+        }
+
+        // Display trip logs in the table
+        function displayTripLogs(trips) {
+            const tbody = document.getElementById('tripsTableBody');
+            const noTripsMessage = document.getElementById('noTripsMessage');
+            
+            if (!trips || trips.length === 0) {
+                showNoTripsMessage();
+                return;
+            }
+
+            if (noTripsMessage) noTripsMessage.style.display = 'none';
+            tbody.innerHTML = trips.map(trip => `
+                <tr>
+                    <td><strong>${trip.id}</strong></td>
+                    <td>${trip.driver}</td>
+                    <td><span class="badge bg-primary">${trip.route}</span></td>
+                    <td>${trip.start_time}</td>
+                    <td>${trip.end_time || '<span class="text-muted">-</span>'}</td>
+                    <td>${trip.start_location}</td>
+                    <td>${trip.end_location || '<span class="text-muted">-</span>'}</td>
+                    <td><span class="badge bg-info">${trip.passengers}</span></td>
+                    <td>₱${parseFloat(trip.fare_collected).toFixed(2)}</td>
+                    <td>${getStatusBadge(trip.status)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Get status badge HTML
+        function getStatusBadge(status) {
+            switch (status) {
+                case 'Completed':
+                    return '<span class="badge bg-success">Completed</span>';
+                case 'In Progress':
+                    return '<span class="badge bg-warning">In Progress</span>';
+                case 'Cancelled':
+                    return '<span class="badge bg-danger">Cancelled</span>';
+                default:
+                    return '<span class="badge bg-secondary">' + status + '</span>';
+            }
+        }
+
+        // Show no trips message
+        function showNoTripsMessage() {
+            const tbody = document.getElementById('tripsTableBody');
+            const noTripsMessage = document.getElementById('noTripsMessage');
+            tbody.innerHTML = '';
+            if (noTripsMessage) noTripsMessage.style.display = 'block';
+        }
+
+        // Update trip statistics
+        function updateTripStatistics(trips) {
+            const completedTrips = trips.filter(trip => trip.status === 'Completed').length;
+            const activeTrips = trips.filter(trip => trip.status === 'In Progress').length;
+            const totalPassengers = trips.reduce((sum, trip) => sum + parseInt(trip.passengers), 0);
+            const totalFares = trips.reduce((sum, trip) => sum + parseFloat(trip.fare_collected), 0);
+
+            const completedElement = document.getElementById('completedTrips');
+            const activeElement = document.getElementById('activeTrips');
+            const passengersElement = document.getElementById('totalPassengers');
+            const faresElement = document.getElementById('totalFares');
+
+            if (completedElement) completedElement.textContent = completedTrips;
+            if (activeElement) activeElement.textContent = activeTrips;
+            if (passengersElement) passengersElement.textContent = totalPassengers;
+            if (faresElement) faresElement.textContent = '₱' + totalFares.toFixed(2);
+        }
+
+        // Filter trips by date and route
+        function filterTrips() {
+            const dateFilter = document.getElementById('tripDateFilter').value;
+            const routeFilter = document.getElementById('routeFilter').value;
+            
+            let url = 'backend/api/trip-logs.php?';
+            const params = [];
+            
+            if (dateFilter) {
+                params.push(`date=${dateFilter}`);
+            }
+            if (routeFilter) {
+                params.push(`route=${routeFilter}`);
+            }
+            
+            url += params.join('&');
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayTripLogs(data.trips);
+                        updateTripStatistics(data.trips);
+                    } else {
+                        showNoTripsMessage();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error filtering trips:', error);
+                    showNoTripsMessage();
+                });
+        }
+
+        // Export trips to CSV
+        function exportTripsCSV() {
+            const dateFilter = document.getElementById('tripDateFilter').value;
+            const routeFilter = document.getElementById('routeFilter').value;
+            
+            let url = 'backend/api/export-trips.php?';
+            const params = [];
+            
+            if (dateFilter) {
+                params.push(`date=${dateFilter}`);
+            }
+            if (routeFilter) {
+                params.push(`route=${routeFilter}`);
+            }
+            
+            url += params.join('&');
+            
+            // Create a temporary link and trigger download
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `jeepni_trip_logs_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Show success message
+            const successMessage = document.createElement('div');
+            successMessage.className = 'alert alert-success alert-dismissible fade show position-fixed';
+            successMessage.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+            successMessage.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>Trip logs exported successfully!
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(successMessage);
+            
+            setTimeout(() => {
+                if (successMessage.parentNode) {
+                    successMessage.parentNode.removeChild(successMessage);
+                }
+            }, 3000);
+        }
+
+        // ML Predictions functionality
+        let availableStops = [];
+        let currentPredictions = null;
+        
+        async function loadAvailableStops() {
+            try {
+                const response = await fetch('/backend/api/admin-ml-predictions.php?action=get_stops');
+                const data = await response.json();
+                
+                if (data.success) {
+                    availableStops = data.stops;
+                    const stopsSelect = document.getElementById('predictionStopSelect');
+                    if (stopsSelect) {
+                        stopsSelect.innerHTML = '<option value="">Select a stop for prediction...</option>' + 
+                            data.stops.map(stop => `<option value="${stop}">${stop}</option>`).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading stops:', error);
+            }
+        }
+        
+        async function generatePredictions() {
+            const stopSelect = document.getElementById('predictionStopSelect');
+            const selectedStop = stopSelect?.value;
+            
+            if (!selectedStop) {
+                alert('Please select a stop for prediction generation.');
+                return;
+            }
+            
+            const generateBtn = document.getElementById('generatePredictionsBtn');
+            const loadingSpinner = document.getElementById('predictionLoadingSpinner');
+            
+            // Show loading state
+            if (generateBtn) {
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+            }
+            if (loadingSpinner) loadingSpinner.style.display = 'block';
+            
+            try {
+                const response = await fetch(`/backend/api/admin-ml-predictions.php?action=generate&stop=${encodeURIComponent(selectedStop)}&type=peak_hours`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentPredictions = data;
+                    displayPredictions(data);
+                } else {
+                    throw new Error(data.error || 'Failed to generate predictions');
+                }
+            } catch (error) {
+                console.error('Error generating predictions:', error);
+                document.getElementById('predictionsContainer').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Error generating predictions: ${error.message}
+                    </div>
+                `;
+            } finally {
+                // Reset loading state
+                if (generateBtn) {
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="fas fa-brain me-2"></i>Generate ML Predictions';
+                }
+                if (loadingSpinner) loadingSpinner.style.display = 'none';
+            }
+        }
+        
+        function displayPredictions(data) {
+            const container = document.getElementById('predictionsContainer');
+            
+            if (!data.predictions || data.predictions.length === 0) {
+                container.innerHTML = '<p class="text-muted">No predictions available.</p>';
+                return;
+            }
+            
+            // Create prediction header
+            const headerHtml = `
+                <div class="prediction-header mb-4 p-3 bg-light rounded">
+                    <h5 class="mb-3"><i class="fas fa-map-marker-alt me-2"></i>${data.stop_name}</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Category:</strong> ${data.stop_category}</p>
+                            <p class="mb-1"><strong>Context:</strong> ${data.stop_context}</p>
+                            <p class="mb-1"><strong>Coordinates:</strong> ${data.coordinates[0]}, ${data.coordinates[1]}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Total Daily Passengers:</strong> ${data.summary.total_daily_passengers}</p>
+                            <p class="mb-1"><strong>Peak Hours:</strong> ${data.summary.peak_hours_count}</p>
+                            <p class="mb-1"><strong>Highest Demand Hour:</strong> ${data.summary.highest_demand_hour}:00</p>
+                        </div>
+                    </div>
+                    <small class="text-muted">Generated: ${new Date(data.generated_at).toLocaleString()} | Model: ${data.model_version}</small>
+                </div>
+            `;
+            
+            // Create hourly predictions
+            const predictionsHtml = data.predictions.map(pred => `
+                <div class="prediction-card border p-2 mb-1 rounded ${pred.is_peak ? 'border-danger bg-light' : ''}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="flex-grow-1">
+                            <strong>${pred.time_display}</strong>
+                            ${pred.is_peak ? '<span class="badge bg-danger ms-2">PEAK</span>' : ''}
+                            <span class="text-muted ms-2">${pred.message}</span>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge ${pred.predicted_passengers > 15 ? 'bg-danger' : pred.predicted_passengers > 8 ? 'bg-warning' : 'bg-success'} fs-6">
+                                ${pred.predicted_passengers}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = headerHtml + predictionsHtml;
+        }
+        
+        async function loadPredictionsPreview() {
+            // Load available stops on page load
+            await loadAvailableStops();
+            
+            // Show initial message
+            document.getElementById('predictionsContainer').innerHTML = `
+                <div class="text-center py-4">
+                    <i class="fas fa-brain fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">ML Prediction System</h5>
+                    <p class="text-muted">Select a stop above and click "Generate ML Predictions" to see intelligent passenger demand forecasts for authentic Dagupan City locations.</p>
+                    <p class="text-muted"><small>Uses advanced variables: stop category, historical patterns, time of day, passenger context, and location coordinates.</small></p>
+                </div>
+            `;
+        }
+
+        function exportPredictionsCSV() {
+            if (!currentPredictions) {
+                alert('No predictions available to export. Please generate predictions first.');
+                return;
+            }
+            
+            // Create CSV content
+            const headers = ['Hour', 'Time', 'Predicted Passengers', 'Confidence Score', 'Is Peak Hour', 'Message'];
+            const rows = currentPredictions.predictions.map(pred => [
+                pred.hour,
+                pred.time_display,
+                pred.predicted_passengers,
+                pred.confidence_score,
+                pred.is_peak ? 'Yes' : 'No',
+                `"${pred.message}"`
+            ]);
+            
+            const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
+            
+            // Create and download file
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `jeepni_ml_predictions_${currentPredictions.stop_name.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function loadDriversList() {
+            // Load drivers for urgent notifications dropdown
+        }
+
+        let currentSchedules = [];
+
+        function loadScheduling() {
+            loadDriversForScheduling();
+            loadScheduleAssignments();
+            updateScheduleSummary();
+            
+            // Set today's date as default
+            document.getElementById('dateFilter').value = new Date().toISOString().split('T')[0];
+        }
+
+        function loadDriversForScheduling() {
+            fetch('/backend/api/admin-users.php')
+                .then(response => response.json())
+                .then(data => {
+                    const driverSelect = document.getElementById('driverSelect');
+                    driverSelect.innerHTML = '<option value="">Choose driver...</option>';
+                    
+                    if (data.drivers && Array.isArray(data.drivers)) {
+                        data.drivers.forEach(driver => {
+                            const option = document.createElement('option');
+                            option.value = driver.email || driver.user_id;
+                            option.textContent = `${driver.full_name} (${driver.driver_code || 'No Code'}) - ${driver.route || 'No Route'}`;
+                            option.dataset.driverId = driver.driver_code || '';
+                            option.dataset.phone = driver.contact_number || '';
+                            option.dataset.driverName = driver.full_name || '';
+                            option.dataset.route = driver.route || '';
+                            driverSelect.appendChild(option);
+                        });
+                    } else if (data.success && data.users) {
+                        // Fallback for different API response format
+                        const drivers = data.users.filter(user => user.role === 'driver');
+                        drivers.forEach(driver => {
+                            const option = document.createElement('option');
+                            option.value = driver.email || driver.id;
+                            option.textContent = `${driver.name} (${driver.driver_code || 'No Code'}) - ${driver.route || 'No Route'}`;
+                            option.dataset.driverId = driver.driver_code || '';
+                            option.dataset.phone = driver.phone || '';
+                            option.dataset.driverName = driver.name || '';
+                            option.dataset.route = driver.route || '';
+                            driverSelect.appendChild(option);
+                        });
+                    } else {
+                        console.error('Invalid response format:', data);
+                    }
+                })
+                .catch(error => console.error('Error loading drivers:', error));
+        }
+
+        function showAddScheduleModal() {
+            const modal = new bootstrap.Modal(document.getElementById('addScheduleModal'));
+            document.getElementById('scheduleForm').reset();
+            
+            // Set default date to today
+            document.getElementById('dispatchDate').value = new Date().toISOString().split('T')[0];
+            
+            modal.show();
+        }
+
+        function saveScheduleAssignment() {
+            const formData = new FormData();
+            
+            // Driver Information
+            const driverSelect = document.getElementById('driverSelect');
+            const selectedDriver = driverSelect.options[driverSelect.selectedIndex];
+            
+            if (!driverSelect.value) {
+                alert('Please select a driver');
+                return;
+            }
+            
+            formData.append('driver_id', driverSelect.value);
+            formData.append('driver_name', selectedDriver.dataset.driverName || selectedDriver.textContent.split(' (')[0]);
+            formData.append('driver_code', selectedDriver.dataset.driverId || '');
+            formData.append('driver_phone', selectedDriver.dataset.phone || '');
+            formData.append('driver_route', selectedDriver.dataset.route || document.getElementById('jeepneyRoute').value);
+            formData.append('contact_details', document.getElementById('contactDetails').value);
+            
+            // Jeepney Assignment
+            formData.append('jeepney_id', document.getElementById('jeepneyId').value);
+            formData.append('jeepney_route', document.getElementById('jeepneyRoute').value);
+            formData.append('jeepney_capacity', document.getElementById('jeepneyCapacity').value);
+            
+            // Dispatch Schedule
+            formData.append('dispatch_date', document.getElementById('dispatchDate').value);
+            formData.append('dispatch_time', document.getElementById('dispatchTime').value);
+            formData.append('return_time', document.getElementById('returnTime').value);
+            
+            // Assignment Status
+            formData.append('status', document.getElementById('assignmentStatus').value);
+            formData.append('notes', document.getElementById('specialNotes').value);
+            
+            fetch('/backend/api/schedule-assignments.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('addScheduleModal')).hide();
+                    loadScheduleAssignments();
+                    updateScheduleSummary();
+                    alert('Schedule assignment created successfully!');
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error saving schedule:', error);
+                alert('Error saving schedule assignment');
+            });
+        }
+
+        function loadScheduleAssignments() {
+            fetch('/backend/api/schedule-assignments.php')
+                .then(response => response.json())
+                .then(data => {
+                    currentSchedules = data.schedules || [];
+                    displayScheduleAssignments(currentSchedules);
+                })
+                .catch(error => {
+                    console.error('Error loading schedules:', error);
+                    document.getElementById('noSchedulesMessage').style.display = 'block';
+                });
+        }
+
+        function displayScheduleAssignments(schedules) {
+            const tbody = document.getElementById('schedulingTableBody');
+            const noSchedulesMessage = document.getElementById('noSchedulesMessage');
+            
+            if (!schedules || schedules.length === 0) {
+                tbody.innerHTML = '';
+                noSchedulesMessage.style.display = 'block';
+                return;
+            }
+            
+            noSchedulesMessage.style.display = 'none';
+            
+            tbody.innerHTML = schedules.map(schedule => `
+                <tr>
+                    <td>
+                        <div class="fw-bold">${schedule.driver_name}</div>
+                        <small class="text-muted">ID: ${schedule.driver_code}</small><br>
+                        <small class="text-muted">📞 ${schedule.driver_phone || 'N/A'}</small>
+                        ${schedule.contact_details ? `<br><small class="text-info">${schedule.contact_details}</small>` : ''}
+                    </td>
+                    <td>
+                        <div class="fw-bold text-primary">${schedule.jeepney_id}</div>
+                        <span class="badge bg-${getRouteColor(schedule.jeepney_route)}">${schedule.jeepney_route}</span><br>
+                        <small class="text-muted">Capacity: ${schedule.jeepney_capacity || 'N/A'} passengers</small>
+                    </td>
+                    <td>
+                        <div class="fw-bold">${formatDate(schedule.dispatch_date)}</div>
+                        <div class="text-success">🕐 ${schedule.dispatch_time}</div>
+                        ${schedule.return_time ? `<div class="text-warning">🕒 Return: ${schedule.return_time}</div>` : ''}
+                    </td>
+                    <td>
+                        <span class="badge bg-${getStatusColor(schedule.status)} fs-6">${schedule.status.toUpperCase()}</span>
+                        ${schedule.notes ? `<br><small class="text-muted mt-1">${schedule.notes}</small>` : ''}
+                    </td>
+                    <td>
+                        <div class="btn-group-vertical btn-group-sm">
+                            <button class="btn btn-outline-primary btn-sm" onclick="editSchedule('${schedule.id}')" title="Edit Assignment">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="deleteSchedule('${schedule.id}')" title="Delete Assignment">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getRouteColor(route) {
+            const colors = {
+                'Binloc': 'warning',
+                'Tondaligan': 'info',
+                'Boquig': 'success',
+                'Gueset': 'primary',
+                'Longos': 'danger'
+            };
+            return colors[route] || 'secondary';
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'scheduled': 'warning',
+                'completed': 'success',
+                'cancelled': 'danger'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function filterSchedules() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const routeFilter = document.getElementById('routeFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            
+            let filtered = currentSchedules;
+            
+            if (statusFilter) {
+                filtered = filtered.filter(s => s.status === statusFilter);
+            }
+            if (routeFilter) {
+                filtered = filtered.filter(s => s.jeepney_route === routeFilter);
+            }
+            if (dateFilter) {
+                filtered = filtered.filter(s => s.dispatch_date === dateFilter);
+            }
+            
+            displayScheduleAssignments(filtered);
+        }
+
+        function updateScheduleSummary() {
+            if (!currentSchedules) return;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayCount = currentSchedules.filter(s => s.dispatch_date === today).length;
+            const completedCount = currentSchedules.filter(s => s.status === 'completed').length;
+            const scheduledCount = currentSchedules.filter(s => s.status === 'scheduled').length;
+            const cancelledCount = currentSchedules.filter(s => s.status === 'cancelled').length;
+            
+            document.getElementById('todayAssignments').textContent = todayCount;
+            document.getElementById('completedAssignments').textContent = completedCount;
+            document.getElementById('scheduledAssignments').textContent = scheduledCount;
+            document.getElementById('cancelledAssignments').textContent = cancelledCount;
+        }
+
+        function editSchedule(scheduleId) {
+            // Find the schedule and populate the modal
+            const schedule = currentSchedules.find(s => s.id === scheduleId);
+            if (!schedule) return;
+            
+            // Populate form fields
+            document.getElementById('driverSelect').value = schedule.driver_id;
+            document.getElementById('contactDetails').value = schedule.contact_details || '';
+            document.getElementById('jeepneyId').value = schedule.jeepney_id;
+            document.getElementById('jeepneyRoute').value = schedule.jeepney_route;
+            document.getElementById('jeepneyCapacity').value = schedule.jeepney_capacity || '';
+            document.getElementById('dispatchDate').value = schedule.dispatch_date;
+            document.getElementById('dispatchTime').value = schedule.dispatch_time;
+            document.getElementById('returnTime').value = schedule.return_time || '';
+            document.getElementById('assignmentStatus').value = schedule.status;
+            document.getElementById('specialNotes').value = schedule.notes || '';
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('addScheduleModal'));
+            modal.show();
+            
+            // Update save button to handle edit
+            const saveBtn = document.querySelector('#addScheduleModal .btn-primary');
+            saveBtn.onclick = () => updateScheduleAssignment(scheduleId);
+        }
+
+        function updateScheduleAssignment(scheduleId) {
+            // Similar to saveScheduleAssignment but with PUT method
+            const formData = new FormData();
+            formData.append('id', scheduleId);
+            
+            // Add all the same fields as saveScheduleAssignment
+            const driverSelect = document.getElementById('driverSelect');
+            const selectedDriver = driverSelect.options[driverSelect.selectedIndex];
+            
+            formData.append('driver_id', driverSelect.value);
+            formData.append('driver_name', selectedDriver.dataset.driverName || selectedDriver.textContent.split(' (')[0]);
+            formData.append('driver_code', selectedDriver.dataset.driverId || '');
+            formData.append('driver_phone', selectedDriver.dataset.phone || '');
+            formData.append('driver_route', selectedDriver.dataset.route || document.getElementById('jeepneyRoute').value);
+            formData.append('contact_details', document.getElementById('contactDetails').value);
+            formData.append('jeepney_id', document.getElementById('jeepneyId').value);
+            formData.append('jeepney_route', document.getElementById('jeepneyRoute').value);
+            formData.append('jeepney_capacity', document.getElementById('jeepneyCapacity').value);
+            formData.append('dispatch_date', document.getElementById('dispatchDate').value);
+            formData.append('dispatch_time', document.getElementById('dispatchTime').value);
+            formData.append('return_time', document.getElementById('returnTime').value);
+            formData.append('status', document.getElementById('assignmentStatus').value);
+            formData.append('notes', document.getElementById('specialNotes').value);
+            
+            fetch('/backend/api/schedule-assignments.php', {
+                method: 'PUT',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('addScheduleModal')).hide();
+                    loadScheduleAssignments();
+                    updateScheduleSummary();
+                    alert('Schedule assignment updated successfully!');
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error updating schedule:', error);
+                alert('Error updating schedule assignment');
+            });
+        }
+
+        function deleteSchedule(scheduleId) {
+            if (!confirm('Are you sure you want to delete this schedule assignment?')) return;
+            
+            fetch(`/backend/api/schedule-assignments.php?id=${scheduleId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadScheduleAssignments();
+                    updateScheduleSummary();
+                    alert('Schedule assignment deleted successfully!');
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting schedule:', error);
+                alert('Error deleting schedule assignment');
+            });
+        }
+
+        function loadTimesheet() {
+            // Load driver time in/out records
+        }
+
+        // Utility functions
+        function getRouteColor(route) {
+            const colors = {
+                'Binloc': '#FFD700',
+                'Boquig': '#32CD32', 
+                'Gueset': '#4169E1',
+                'Longos': '#FFB6C1',
+                'Tondaligan': '#DDA0DD'
+            };
+            return colors[route] || '#6c757d';
+        }
+
+        async function exportTripsCSV() {
+            try {
+                const response = await fetch('/backend/api/export-trips.php');
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `trips_export_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('Error exporting trips: ' + error.message);
+            }
+        }
+
+        async function sendPredictionsViaFirebase() {
+            try {
+                await apiRequest('/backend/api/send-predictions.php', { method: 'POST' });
+                alert('Predictions sent via Firebase Cloud Messaging!');
+            } catch (error) {
+                alert('Error sending predictions: ' + error.message);
+            }
+        }
+
+        function sendAnnouncement(event) {
+            event.preventDefault();
+            const title = document.getElementById('announcementTitle').value;
+            const message = document.getElementById('announcementMessage').value;
+            const target = document.getElementById('announcementTarget').value;
+            
+            // Send announcement via Firebase
+            console.log('Sending announcement:', { title, message, target });
+        }
+
+        function sendUrgentNotification(event) {
+            event.preventDefault();
+            const driver = document.getElementById('urgentDriver').value;
+            const message = document.getElementById('urgentMessage').value;
+            
+            // Send urgent notification that pops up on driver screen
+            console.log('Sending urgent notification:', { driver, message });
+        }
+
+        function refreshAllData() {
+            if (typeof loadOverviewData === 'function') loadOverviewData();
+        }
+
+        // Admin Map Functions
+        let adminMap = null;
+        let adminPassengerMarkers = [];
+        let adminDriverMarkers = [];
+        let isTrackingEnabled = false;
+        let trackingInterval = null;
+
+        function initializeAdminMap() {
+            console.log('Loading real-time map...');
+            
+            // Initialize Leaflet map centered on Dagupan City
+            adminMap = L.map('adminMapContainer').setView([16.0511, 120.3408], 13);
+
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(adminMap);
+
+            // Add passenger groups at realistic Dagupan locations
+            addAdminPassengerGroups();
+            
+            // Add active driver markers
+            addAdminActiveDrivers();
+            
+            // Update timestamp
+            updateMapTimestamp();
+            
+            // Setup visibility handlers to prevent map disappearing
+            setupAdminMapVisibility();
+            
+            // Force map size refresh after initialization
+            setTimeout(() => {
+                if (adminMap) {
+                    adminMap.invalidateSize(true);
+                }
+            }, 200);
+        }
+
+        function addAdminPassengerGroups() {
+            // Clear existing markers
+            adminPassengerMarkers.forEach(marker => adminMap.removeLayer(marker));
+            adminPassengerMarkers = [];
+
+            // Add passenger group markers using authentic coordinates provided by user
+            const passengerLocations = [
+                // Bonuan Binloc Route
+                {lat: 16.1002609, lng: 120.3778482, count: 8, stop: 'Binloc Barangay Hall', route: 'Binloc'},
+                {lat: 16.0959466, lng: 120.3724469, count: 12, stop: 'Leisure Coast Resort', route: 'Binloc'},
+                {lat: 16.0935083, lng: 120.3675867, count: 6, stop: 'Bliss Waiting Shed, Binloc', route: 'Binloc'},
+                {lat: 16.090689, lng: 120.3622115, count: 9, stop: 'Region 1 MC Annex', route: 'Binloc'},
+                {lat: 16.084194, lng: 120.348134, count: 7, stop: 'Tondaligan Centro', route: 'Binloc'},
+                {lat: 16.075331, lng: 120.342945, count: 11, stop: '7 Eleven Bonuan', route: 'Binloc'},
+                
+                // Bonuan Boquig Route
+                {lat: 16.0754843, lng: 120.3546182, count: 8, stop: 'Saint Gabriel The Archangel Parish', route: 'Boquig'},
+                {lat: 16.078721, lng: 120.360024, count: 15, stop: 'Bonuan Buquig National Highschool', route: 'Boquig'},
+                {lat: 16.076286, lng: 120.3557308, count: 10, stop: 'Bonuan Boquig, Baranggay Hall', route: 'Boquig'},
+                {lat: 16.0756322, lng: 120.3656381, count: 7, stop: 'Bonuan Boquig - Biazon Waiting Shed', route: 'Boquig'},
+                {lat: 16.073742, lng: 120.351614, count: 9, stop: 'Alip, Boquig Waiting Shed', route: 'Boquig'},
+                {lat: 16.073780, lng: 120.340295, count: 6, stop: 'North Central, Don Marcelo Elementary School', route: 'Boquig'},
+                
+                // Longos Route
+                {lat: 16.0710835, lng: 120.3591833, count: 8, stop: 'Don Leon Francisco Maramba Elementary School, Longos', route: 'Longos'},
+                {lat: 16.070591, lng: 120.359635, count: 11, stop: 'Centro, Longos', route: 'Longos'},
+                {lat: 16.066106, lng: 120.353298, count: 7, stop: 'Sagor, Longos', route: 'Longos'},
+                {lat: 16.0716342, lng: 120.3342172, count: 5, stop: 'MCDo Bonuan', route: 'Longos'},
+                
+                // City Proper/Junction Routes
+                {lat: 16.0511218, lng: 120.3408555, count: 18, stop: 'Nepo Mall', route: 'Junction'},
+                {lat: 16.0511218, lng: 120.3408555, count: 16, stop: 'Universidad De Dagupan', route: 'Junction'},
+                {lat: 16.046392, lng: 120.343012, count: 20, stop: 'Junction', route: 'Junction'},
+                {lat: 16.046392, lng: 120.343012, count: 14, stop: 'Phinma-University of Pangasinan', route: 'Junction'},
+                {lat: 16.048645, lng: 120.341774, count: 8, stop: 'Region 1 Medical Center', route: 'Junction'},
+                {lat: 16.043989, lng: 120.335708, count: 22, stop: 'CSI City Mall', route: 'Junction'},
+                {lat: 16.042155, lng: 120.342460, count: 9, stop: 'Hererro-Perez Waiting Shed', route: 'Junction'},
+                {lat: 16.042842, lng: 120.344109, count: 13, stop: 'Victory, Five Star', route: 'Junction'},
+                {lat: 16.0444626, lng: 120.3425649, count: 25, stop: 'SM Center Dagupan', route: 'Junction'},
+                {lat: 16.043786, lng: 120.344272, count: 17, stop: 'DBP', route: 'Junction'}
+            ];
+
+            passengerLocations.forEach(location => {
+                // Determine cute emoji based on stop type
+                let emoji = '👥'; // default for passengers
+                if (location.stop.includes('School') || location.stop.includes('Elementary') || location.stop.includes('University') || location.stop.includes('Universidad')) emoji = '🎒';
+                else if (location.stop.includes('Mall') || location.stop.includes('SM') || location.stop.includes('Nepo') || location.stop.includes('CSI')) emoji = '🛍️';
+                else if (location.stop.includes('Church') || location.stop.includes('Parish')) emoji = '⛪';
+                else if (location.stop.includes('Hospital') || location.stop.includes('Medical')) emoji = '🏥';
+                else if (location.stop.includes('Beach') || location.stop.includes('Resort') || location.stop.includes('Tondaligan')) emoji = '🏖️';
+                else if (location.stop.includes('Terminal') || location.stop.includes('Junction')) emoji = '🚌';
+                else if (location.stop.includes('Barangay') || location.stop.includes('Hall')) emoji = '🏛️';
+                else if (location.stop.includes('MCDo') || location.stop.includes('7 Eleven')) emoji = '🍔';
+                
+                const passengerIcon = L.divIcon({
+                    html: `<div style="background: #2196F3; color: white; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; border: 3px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.3);">${emoji}</div>`,
+                    className: 'custom-passenger-marker',
+                    iconSize: [35, 35],
+                    iconAnchor: [17, 17]
+                });
+
+                const marker = L.marker([location.lat, location.lng], {icon: passengerIcon})
+                    .bindPopup(`<div style="text-align: center;"><b>${emoji} ${location.stop}</b><br><span style="color: #2196F3; font-weight: bold;">${location.count} passengers waiting</span><br><small style="color: #666;">Route: ${location.route}</small></div>`)
+                    .addTo(adminMap);
+                
+                adminPassengerMarkers.push(marker);
+            });
+        }
+
+        function addAdminActiveDrivers() {
+            // Clear existing driver markers
+            adminDriverMarkers.forEach(marker => adminMap.removeLayer(marker));
+            adminDriverMarkers = [];
+
+            // Add active driver markers positioned at authentic stops
+            const activeDrivers = [
+                {lat: 16.090689, lng: 120.3622115, route: 'Binloc', code: 'BIN001', driver: 'Rodrigo Santos', status: 'En Route'},
+                {lat: 16.0754843, lng: 120.3546182, route: 'Boquig', code: 'BOQ001', driver: 'Elena Cruz', status: 'At Stop'},
+                {lat: 16.066106, lng: 120.353298, route: 'Longos', code: 'LON001', driver: 'Miguel Torres', status: 'Loading'},
+                {lat: 16.046392, lng: 120.343012, route: 'Tondaligan', code: 'TON001', driver: 'Jose Rivera', status: 'En Route'}
+            ];
+
+            const routeColors = {
+                'Binloc': '#FFD700',
+                'Boquig': '#32CD32', 
+                'Longos': '#FFB6C1',
+                'Junction': '#4169E1',
+                'Tondaligan': '#DDA0DD'
+            };
+
+            activeDrivers.forEach(driver => {
+                const driverIcon = L.divIcon({
+                    html: `<div style="background: ${routeColors[driver.route]}; width: 22px; height: 22px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 3px ${routeColors[driver.route]}55, 0 2px 8px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: 12px; animation: pulse 2s infinite;">🚌</div>`,
+                    className: 'custom-driver-marker pulsing-admin',
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 14]
+                });
+
+                const marker = L.marker([driver.lat, driver.lng], {icon: driverIcon})
+                    .bindPopup(`<b>${driver.route} Route</b><br>Driver: ${driver.driver}<br>Code: ${driver.code}<br>Status: ${driver.status}`)
+                    .addTo(adminMap);
+                
+                adminDriverMarkers.push(marker);
+            });
+        }
+
+        function refreshAdminMap() {
+            if (adminMap) {
+                console.log('Refreshing admin map...');
+                addAdminPassengerGroups();
+                addAdminActiveDrivers();
+                updateMapTimestamp();
+                adminMap.invalidateSize(true);
+            }
+        }
+
+        function toggleDriverTracking() {
+            isTrackingEnabled = !isTrackingEnabled;
+            const btn = event.target.closest('button');
+            
+            if (isTrackingEnabled) {
+                btn.innerHTML = '<i class="fas fa-stop me-1"></i>Stop Tracking';
+                btn.className = 'btn btn-outline-danger';
+                startLiveTracking();
+            } else {
+                btn.innerHTML = '<i class="fas fa-broadcast-tower me-1"></i>Live Tracking';
+                btn.className = 'btn btn-outline-success';
+                stopLiveTracking();
+            }
+        }
+
+        function startLiveTracking() {
+            if (trackingInterval) clearInterval(trackingInterval);
+            
+            trackingInterval = setInterval(() => {
+                if (adminMap) {
+                    // Simulate driver movement by slightly adjusting positions
+                    adminDriverMarkers.forEach((marker, index) => {
+                        const currentPos = marker.getLatLng();
+                        const newLat = currentPos.lat + (Math.random() - 0.5) * 0.0005;
+                        const newLng = currentPos.lng + (Math.random() - 0.5) * 0.0005;
+                        marker.setLatLng([newLat, newLng]);
+                    });
+                    
+                    updateMapTimestamp();
+                }
+            }, 5000); // Update every 5 seconds
+        }
+
+        function stopLiveTracking() {
+            if (trackingInterval) {
+                clearInterval(trackingInterval);
+                trackingInterval = null;
+            }
+        }
+
+        function updateMapTimestamp() {
+            const timestampElement = document.getElementById('mapLastUpdate');
+            if (timestampElement) {
+                timestampElement.textContent = new Date().toLocaleTimeString();
+            }
+        }
+
+        function setupAdminMapVisibility() {
+            // Handle visibility changes to prevent map disappearing - same as driver/passenger maps
+            let resizeTimeout;
+            const refreshMap = () => {
+                if (adminMap) {
+                    clearTimeout(resizeTimeout);
+                    resizeTimeout = setTimeout(() => {
+                        try {
+                            adminMap.invalidateSize(true);
+                            console.log('Admin map refreshed after visibility change');
+                        } catch (e) {
+                            console.warn('Admin map refresh error:', e);
+                        }
+                    }, 100);
+                }
+            };
+
+            const events = ['resize', 'orientationchange', 'focus', 'blur', 'pageshow'];
+            events.forEach(event => {
+                window.addEventListener(event, refreshMap);
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    refreshMap();
+                }
+            });
+        }
+
+        // User editing functions
+        function initEditableFields() {
+            document.querySelectorAll('.editable-field').forEach(field => {
+                field.addEventListener('click', function() {
+                    makeFieldEditable(this);
+                });
+            });
+        }
+
+        function makeFieldEditable(element) {
+            const currentValue = element.textContent;
+            const field = element.getAttribute('data-field');
+            const userId = element.getAttribute('data-user-id');
+            
+            // Create input field
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentValue === 'Not provided' || currentValue === 'Not assigned' ? '' : currentValue;
+            input.className = 'form-control form-control-sm';
+            input.style.fontSize = '0.9em';
+            
+            // Replace element with input
+            element.parentNode.replaceChild(input, element);
+            input.focus();
+            input.select();
+            
+            // Handle save on enter or blur
+            const saveEdit = async () => {
+                // Check if input still exists in DOM
+                if (!input.parentNode) {
+                    return;
+                }
+                
+                const newValue = input.value.trim();
+                const displayValue = newValue || (field.includes('code') || field.includes('route') || field.includes('jeepney') ? 'Not assigned' : 'Not provided');
+                
+                if (newValue !== currentValue && !(currentValue.includes('Not ') && newValue === '')) {
+                    try {
+                        await updateUserField(userId, field, newValue);
+                        // Success: update display
+                        if (input.parentNode) {
+                            const span = document.createElement('span');
+                            span.className = 'editable-field';
+                            span.setAttribute('data-field', field);
+                            span.setAttribute('data-user-id', userId);
+                            span.textContent = displayValue;
+                            span.style.cursor = 'pointer';
+                            span.title = 'Click to edit';
+                            input.parentNode.replaceChild(span, input);
+                            
+                            // Re-attach click listener
+                            span.addEventListener('click', function() {
+                                makeFieldEditable(this);
+                            });
+                            
+                            showAlert('Updated successfully!', 'success');
+                        }
+                    } catch (error) {
+                        console.error('Update error:', error);
+                        showAlert('Failed to update: ' + error.message, 'error');
+                        // Restore original value
+                        if (input.parentNode) {
+                            restoreOriginalField(input, currentValue, field, userId);
+                        }
+                    }
+                } else {
+                    // No change: restore original
+                    if (input.parentNode) {
+                        restoreOriginalField(input, currentValue, field, userId);
+                    }
+                }
+            };
+            
+            const restoreOriginalField = (input, value, field, userId) => {
+                if (input.parentNode) {
+                    const span = document.createElement('span');
+                    span.className = 'editable-field';
+                    span.setAttribute('data-field', field);
+                    span.setAttribute('data-user-id', userId);
+                    span.textContent = value;
+                    span.style.cursor = 'pointer';
+                    span.title = 'Click to edit';
+                    input.parentNode.replaceChild(span, input);
+                    
+                    span.addEventListener('click', function() {
+                        makeFieldEditable(this);
+                    });
+                }
+            };
+            
+            // Use a flag to prevent multiple saves
+            let saving = false;
+            
+            input.addEventListener('blur', function() {
+                if (!saving) {
+                    saving = true;
+                    saveEdit().finally(() => {
+                        saving = false;
+                    });
+                }
+            });
+            
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !saving) {
+                    saving = true;
+                    saveEdit().finally(() => {
+                        saving = false;
+                    });
+                }
+                if (e.key === 'Escape') {
+                    restoreOriginalField(input, currentValue, field, userId);
+                }
+            });
+        }
+
+        async function updateUserField(userId, field, value) {
+            const response = await fetch('/backend/api/update-user.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    userId: userId,
+                    field: field,
+                    value: value
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            if (!result.success) {
+                throw new Error(result.error || 'Update failed');
+            }
+            
+            return result;
+        }
+
+        function editUser(userId, userType) {
+            // This function can be used for a more comprehensive edit modal in the future
+            showAlert('Click on any field to edit it directly!', 'info');
+        }
+
+        function showAlert(message, type = 'info') {
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 1050; max-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 3000);
+        }
+
+        // Print functionality
+        function printDrivers() {
+            const driversContainer = document.getElementById('overviewDriversContainer');
+            const driversHtml = driversContainer.innerHTML;
+            
+            const printWindow = window.open('', '_blank', 'width=800,height=600');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>JeepNi - Registered Drivers List</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+                        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #00BCD4; padding-bottom: 15px; }
+                        .header h1 { color: #00BCD4; margin: 0; }
+                        .header p { color: #666; margin: 5px 0 0 0; font-size: 14px; }
+                        .user-card { 
+                            border: 1px solid #ddd; 
+                            margin-bottom: 15px; 
+                            padding: 15px; 
+                            border-radius: 8px; 
+                            background: white;
+                            page-break-inside: avoid;
+                        }
+                        .user-card .badge { display: none; } /* Hide edit buttons */
+                        .user-actions { display: none; } /* Hide action buttons */
+                        .status-indicator { 
+                            width: 12px; 
+                            height: 12px; 
+                            border-radius: 50%; 
+                            margin-right: 8px; 
+                            display: inline-block;
+                        }
+                        .online { background: #4CAF50; }
+                        .offline { background: #9E9E9E; }
+                        .user-details { font-size: 14px; }
+                        .user-details div { margin: 3px 0; }
+                        .editable-field { cursor: default; }
+                        .footer { 
+                            margin-top: 30px; 
+                            padding-top: 15px; 
+                            border-top: 1px solid #ddd; 
+                            text-align: center; 
+                            font-size: 12px; 
+                            color: #999; 
+                        }
+                        @media print {
+                            body { margin: 15px; }
+                            .user-card { page-break-inside: avoid; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>JeepNi Transport System</h1>
+                        <p>Registered Drivers List - Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+                    </div>
+                    <div class="content">
+                        ${driversHtml}
+                    </div>
+                    <div class="footer">
+                        <p>© 2025 JeepNi Transport Coordination System - Bonuan, Dagupan City</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+            }, 250);
+        }
+
+        function printPassengers() {
+            const passengersContainer = document.getElementById('overviewPassengersContainer');
+            const passengersHtml = passengersContainer.innerHTML;
+            
+            const printWindow = window.open('', '_blank', 'width=800,height=600');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>JeepNi - Registered Passengers List</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+                        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #00BCD4; padding-bottom: 15px; }
+                        .header h1 { color: #00BCD4; margin: 0; }
+                        .header p { color: #666; margin: 5px 0 0 0; font-size: 14px; }
+                        .user-card { 
+                            border: 1px solid #ddd; 
+                            margin-bottom: 15px; 
+                            padding: 15px; 
+                            border-radius: 8px; 
+                            background: white;
+                            page-break-inside: avoid;
+                        }
+                        .user-card .badge { display: none; } /* Hide edit buttons */
+                        .user-actions { display: none; } /* Hide action buttons */
+                        .user-details { font-size: 14px; }
+                        .user-details div { margin: 3px 0; }
+                        .editable-field { cursor: default; }
+                        .footer { 
+                            margin-top: 30px; 
+                            padding-top: 15px; 
+                            border-top: 1px solid #ddd; 
+                            text-align: center; 
+                            font-size: 12px; 
+                            color: #999; 
+                        }
+                        @media print {
+                            body { margin: 15px; }
+                            .user-card { page-break-inside: avoid; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>JeepNi Transport System</h1>
+                        <p>Registered Passengers List - Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+                    </div>
+                    <div class="content">
+                        ${passengersHtml}
+                    </div>
+                    <div class="footer">
+                        <p>© 2025 JeepNi Transport Coordination System - Bonuan, Dagupan City</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+            }, 250);
+        }
+
+        // Password reset functionality
+        function resetPassword(userId, userName) {
+            if (confirm(`Reset password for ${userName}?\n\nThis will generate a new temporary password and notify the user.`)) {
+                performPasswordReset(userId, userName);
+            }
+        }
+
+        async function performPasswordReset(userId, userName) {
+            try {
+                const response = await fetch('/backend/api/reset-password.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userId: userId
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                if (!result.success) {
+                    throw new Error(result.error || 'Password reset failed');
+                }
+                
+                // Show success message with new temporary password
+                const alertMessage = `Password reset successful for ${userName}!\n\nTemporary Password: ${result.tempPassword}\n\nUser has been notified and must change this password on next login.`;
+                
+                // Create custom alert for password display
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed';
+                alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 1050; max-width: 400px; white-space: pre-line;';
+                alertDiv.innerHTML = `
+                    <strong>Password Reset Successful!</strong><br>
+                    User: ${userName}<br>
+                    Temporary Password: <code style="background: #e9ecef; padding: 2px 4px; border-radius: 3px;">${result.tempPassword}</code><br>
+                    <small>User will be prompted to change this password on next login.</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                document.body.appendChild(alertDiv);
+                
+                // Auto-remove after 10 seconds (longer for password display)
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        alertDiv.remove();
+                    }
+                }, 10000);
+                
+            } catch (error) {
+                console.error('Password reset error:', error);
+                showAlert('Failed to reset password: ' + error.message, 'error');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadOverviewData();
+        });
+    </script>
+</body>
+</html>
